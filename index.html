@@ -2457,6 +2457,16 @@
       guardarEstadoApp();
     }
 
+    function diagnosticarSoporteVibracion(hardwareOk) {
+      if (typeof navigator === `undefined` || typeof navigator.vibrate !== `function`) {
+        return `Sin soporte físico (iOS/Safari no soporta navigator.vibrate)`;
+      }
+      if (!hardwareOk) {
+        return `Bloqueado por navegador/iframe o falta toque previo`;
+      }
+      return `Motor físico activado`;
+    }
+
     function dispararHaptica(estado, latenciaMs) {
       const ahora = performance.now();
       const wave = document.getElementById(`svg-haptic-wave`);
@@ -2470,7 +2480,7 @@
 
       if (estado === `verde`) {
         if (appState.ultimoEstadoHaptico !== `verde` && typeof navigator !== `undefined` && typeof navigator.vibrate === `function`) {
-          navigator.vibrate(0);
+          try { navigator.vibrate(0); } catch (e) {}
         }
         appState.ultimoEstadoHaptico = `verde`;
         if (svgLbl) svgLbl.textContent = `IP68 · ERM LISTO`;
@@ -2483,20 +2493,25 @@
 
       // Escalamiento inmediato a Rojo: nunca bloquear la alerta crítica por el cooldown amarillo previo
       const esEscalamientoCritico = estado === `rojo` && appState.ultimoEstadoHaptico !== `rojo`;
-      if (!esEscalamientoCritico && (ahora - appState.ultimoDisparoHapticoTs < 450)) return;
+      const cooldownMs = estado === `rojo` ? 850 : 450;
+      if (!esEscalamientoCritico && (ahora - appState.ultimoDisparoHapticoTs < cooldownMs)) return;
       appState.ultimoDisparoHapticoTs = ahora;
       appState.ultimoEstadoHaptico = estado;
 
-      let patron = [60];
-      let desc = `Pulso preventivo (60 ms)`;
+      let patron = [80];
+      let desc = `Pulso preventivo (80 ms)`;
       if (estado === `rojo`) {
-        patron = [100, 40, 100];
-        desc = `Alerta crítica en piel (100-40-100 ms)`;
+        patron = [240, 80, 240];
+        desc = `Alerta crítica en piel (240-80-240 ms)`;
       }
 
       let hardwareSoportado = false;
       if (typeof navigator !== `undefined` && typeof navigator.vibrate === `function`) {
-        hardwareSoportado = navigator.vibrate(patron);
+        try {
+          hardwareSoportado = Boolean(navigator.vibrate(patron));
+        } catch (e) {
+          hardwareSoportado = false;
+        }
       }
 
       if (svgLbl) {
@@ -2511,7 +2526,8 @@
       }
 
       const hora = new Date().toLocaleTimeString(`es-PA`, { hour: `2-digit`, minute: `2-digit`, second: `2-digit` });
-      appState.ultimoEventoHapticoTexto = `${desc} · Latencia ${latenciaMs.toFixed(1)} ms (${hora})${hardwareSoportado ? `` : ` [Simulación visual en escritorio]`}`;
+      const diag = diagnosticarSoporteVibracion(hardwareSoportado);
+      appState.ultimoEventoHapticoTexto = `${desc} · Latencia ${latenciaMs.toFixed(1)} ms (${hora}) · [${diag}]`;
       if (banner) {
         banner.innerHTML = `<span><strong>Último evento háptico:</strong> ${appState.ultimoEventoHapticoTexto}</span>`;
       }
@@ -2521,7 +2537,11 @@
       const t0 = performance.now();
       let vibrated = false;
       if (typeof navigator !== `undefined` && typeof navigator.vibrate === `function`) {
-        vibrated = navigator.vibrate([90, 40, 90]);
+        try {
+          vibrated = Boolean(navigator.vibrate([220, 70, 220]));
+        } catch (e) {
+          vibrated = false;
+        }
       }
       const lat = Math.max(1.2, performance.now() - t0 + 2.4);
       appState.ultimaLatenciaMs = lat;
@@ -2534,14 +2554,15 @@
         wave.classList.add(`is-firing`);
       }
 
+      const diag = diagnosticarSoporteVibracion(vibrated);
       const latEl = document.getElementById(`kpi-latency-value`);
       const latNote = document.getElementById(`kpi-latency-note`);
       if (latEl) latEl.textContent = `${lat.toFixed(1)} ms`;
-      if (latNote) latNote.textContent = `Prueba manual ERM (≤ 120 ms) · ${vibrated ? `Motor activado` : `Pulso visual escritorio`}`;
+      if (latNote) latNote.textContent = `Prueba manual ERM (≤ 120 ms) · ${diag}`;
 
       const banner = document.getElementById(`haptic-log-banner`);
       if (banner) {
-        banner.innerHTML = `<span><strong>Prueba háptica manual:</strong> Pulso 90-40-90 ms ejecutado en ${lat.toFixed(1)} ms (≤ 120 ms).</span>`;
+        banner.innerHTML = `<span><strong>Prueba háptica manual:</strong> Pulso 220-70-220 ms en ${lat.toFixed(1)} ms · [${diag}].</span>`;
       }
     }
 
