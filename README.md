@@ -14,7 +14,7 @@ Consola interactiva de monitoreo cinemático en tiempo real, enlace de sensores 
 
 ## Estructura del proyecto
 
-- `public/index.html` — Aplicación web completa (interfaz, visualización SVG/Canvas, lógica biomecánica y motor háptico).
+- `index.html` — Aplicación web completa (interfaz, visualización SVG/Canvas, lógica biomecánica y motor háptico).
 - `server.js` — Servidor Express estático en el puerto `3000`.
 - `package.json` — Configuración y scripts de Node.js.
 
