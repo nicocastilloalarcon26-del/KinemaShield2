@@ -117,8 +117,8 @@ test('all 20 sport/joint and compound mounting profiles exist', () => {
     const pc = ks.obtenerPerfilMontaje(s, 'compuesto', 'rodilla');
     assert.ok(pc && pc.segmento && pc.orientacion && pc.posturaCero, `Missing compound mount for ${s}`);
   }
-  assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'rodilla').orientacion, 'vertical-anterior');
-  assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'hombro').orientacion, 'vertical-anterior');
+  assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'rodilla').orientacion, 'auto-universal');
+  assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'hombro').orientacion, 'auto-universal');
 });
 
 test('computeRelativeLocalAngles is strictly invariant to horizontal central-axis rotation alpha (0-360 deg)', () => {
@@ -156,7 +156,6 @@ test('camera pointing forward vs pointing toward person both yield positive flex
     { id: 'valgo', plano: 'frontal', min: 0, max: 25, valorInicial: 4, neutro: 0 }
   ];
 
-  // Camera facing forward (e.g. +58 deg pitch) and facing toward user (-58 deg pitch) both read 58° flexion & real 5° valgo
   const cameraFront = ks.mapearIMUPorColocacion({
     localAngles: { x: 58, y: 0, z: 5 },
     canales: kneeChannels,
@@ -175,5 +174,59 @@ test('camera pointing forward vs pointing toward person both yield positive flex
   assert.deepEqual(cameraFront.valores, [58, 5]);
   assert.deepEqual(cameraTowardPerson.valores, [58, 5]);
 });
+
+test('auto-universal measures identical flexion and real perpendicular valgo from ANY sensor placement', () => {
+  const kneeChannels = [
+    { id: 'flexion', plano: 'sagital', min: -10, max: 145, valorInicial: 58, neutro: 0 },
+    { id: 'valgo', plano: 'frontal', min: 0, max: 25, valorInicial: 4, neutro: 0 }
+  ];
+
+  // Test 5 completely different physical placements: front (X), side (Z), horizontal band (Y), 45-deg diagonal (X+Z), upside-down (-X)
+  const placements = [
+    { lock: { x: 15, y: 0, z: 0, total: 15 }, bend: { x: 58, y: 0, z: 0, total: 58 }, valgoBend: { x: 58, y: 0, z: 11, total: 59.03 } },
+    { lock: { x: 0, y: 0, z: 15, total: 15 }, bend: { x: 0, y: 0, z: 58, total: 58 }, valgoBend: { x: 11, y: 0, z: 58, total: 59.03 } },
+    { lock: { x: 0, y: 15, z: 0, total: 15 }, bend: { x: 0, y: 58, z: 0, total: 58 }, valgoBend: { x: 11, y: 58, z: 0, total: 59.03 } },
+    { lock: { x: 10.6, y: 0, z: 10.6, total: 15 }, bend: { x: 41.01, y: 0, z: 41.01, total: 58 }, valgoBend: { x: 41.01 - 7.778, y: 0, z: 41.01 + 7.778, total: 59.03 } },
+    { lock: { x: -15, y: 0, z: 0, total: 15 }, bend: { x: -58, y: 0, z: 0, total: 58 }, valgoBend: { x: -58, y: 0, z: 11, total: 59.03 } }
+  ];
+
+  for (const p of placements) {
+    let axis = ks.actualizarAutoEje(null, { x: 5, y: 0, z: 0, total: 5 });
+    assert.equal(axis, null); // below 12° lock threshold
+    axis = ks.actualizarAutoEje(axis, p.lock);
+    assert.ok(axis !== null);
+
+    const cleanRes = ks.mapearIMUPorColocacion({
+      localAngles: p.bend,
+      canales: kneeChannels,
+      orientacion: 'auto-universal',
+      autoAxis: axis
+    });
+    assert.deepEqual(cleanRes.valores, [58, 0]);
+
+    const valgoRes = ks.mapearIMUPorColocacion({
+      localAngles: p.valgoBend,
+      canales: kneeChannels,
+      orientacion: 'auto-universal',
+      autoAxis: axis
+    });
+    assert.deepEqual(valgoRes.valores, [58, 11]);
+  }
+
+  // Check beisbol.codo (frontal primary, sagital secondary) & natacion.codo (neutro=90)
+  const baseballElbow = [
+    { id: 'valgo', plano: 'frontal', min: 0, max: 30, valorInicial: 9, neutro: 0 },
+    { id: 'flexion', plano: 'sagital', min: -10, max: 130, valorInicial: 92, neutro: 0 }
+  ];
+  const ebAxis = ks.actualizarAutoEje(null, { x: 0, y: 15, z: 15, total: 21.2 });
+  const ebRes = ks.mapearIMUPorColocacion({
+    localAngles: { x: 0, y: 63.64, z: 63.64, total: 90 },
+    canales: baseballElbow,
+    orientacion: 'auto-universal',
+    autoAxis: ebAxis
+  });
+  assert.deepEqual(ebRes.valores, [0, 90]);
+});
+
 
 

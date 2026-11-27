@@ -1085,6 +1085,7 @@
             <div>
               <label for="select-sensor-orientation" class="data-label" style="display: block; margin-bottom: var(--space-2xs);">Orientación física del celular en la banda</label>
               <select id="select-sensor-orientation" class="mount-select" onchange="cambiarOrientacionSensor(this.value)">
+                <option value="auto-universal">Auto 360° · Cualquier Posición en el Segmento (Recomendado)</option>
                 <option value="vertical-anterior">Vertical · Cara Anterior (pantalla al frente, puerto abajo)</option>
                 <option value="vertical-lateral">Vertical · Cara Lateral (pantalla hacia afuera del brazo/pierna)</option>
                 <option value="vertical-invertido">Vertical · Invertido (puerto USB hacia arriba)</option>
@@ -1101,7 +1102,7 @@
               <button type="button" class="btn btn-sm" id="btn-toggle-polarity" aria-pressed="false" onclick="alternarInvertirPolaridad()">Invertir signo (±)</button>
             </div>
 
-            <span class="data-label" id="imu-axis-mapping-caption" style="color: var(--primary);">Ejes activos: Canal A: Pitch X (+) · Canal B: Z pantalla (+)</span>
+            <span class="data-label" id="imu-axis-mapping-caption" style="color: var(--primary);">Auto 360° activo: detecta el plano de movimiento en cualquier posición</span>
           </div>
 
           <div id="imu-raw-section">
@@ -1958,7 +1959,8 @@
       filtro12HzActivo: false,
       valoresIndividuales: { primario: 58, secundario: 4 },
       valoresCompuestos: [62, 4, 19],
-      orientacionSensor: `vertical-anterior`,
+      orientacionSensor: `auto-universal`,
+      autoEjePrincipal: null,
       montajePersonalizado: false,
       ladoCorporal: `derecho`,
       invertirPolaridad: false,
@@ -2060,7 +2062,13 @@
 
       const axisCap = document.getElementById(`imu-axis-mapping-caption`);
       if (axisCap) {
-        axisCap.textContent = `Ejes activos (${oriInfo.corto}): ${mapInfo.mapeoTexto}`;
+        if (appState.orientacionSensor === `auto-universal`) {
+          axisCap.textContent = appState.autoEjePrincipal
+            ? `Auto 360° bloqueado en plano real · ${mapInfo.mapeoTexto}`
+            : `Auto 360° listo (cualquier cara/ángulo): pulsa Cero 0° y realiza el movimiento`;
+        } else {
+          axisCap.textContent = `Ejes activos (${oriInfo.corto}): ${mapInfo.mapeoTexto}`;
+        }
       }
 
       const ladoCorto = appState.ladoCorporal === `izquierdo` ? `Izq.` : `Der.`;
@@ -2078,6 +2086,7 @@
     function cambiarOrientacionSensor(nuevaOri) {
       if (!window.KinemaSensorMapping || !window.KinemaSensorMapping.ORIENTACIONES_SENSOR[nuevaOri]) return;
       appState.orientacionSensor = nuevaOri;
+      appState.autoEjePrincipal = null;
       const perfil = window.KinemaSensorMapping.obtenerPerfilMontaje(appState.deporte, appState.modoAnalisis, appState.articulacion);
       appState.montajePersonalizado = nuevaOri !== perfil.orientacion;
       actualizarUIColocacionSensor();
@@ -2103,6 +2112,7 @@
     function restaurarMontajeRecomendado() {
       appState.montajePersonalizado = false;
       appState.invertirPolaridad = false;
+      appState.autoEjePrincipal = null;
       sincronizarMontajeConPerfil();
       actualizarUIColocacionSensor();
       evaluarYRenderizar(false);
@@ -2119,6 +2129,7 @@
       }
       appState.deporte = deporteKey;
       appState.ciclosAmarillos = 0;
+      appState.autoEjePrincipal = null;
 
       // En natación activamos por defecto filtro Kalman 12 Hz para turbulencia acuática
       appState.filtro12HzActivo = DEPORTES[deporteKey].esAcuatico;
@@ -2135,6 +2146,7 @@
     function seleccionarModoAnalisis(modo) {
       if (modo !== `individual` && modo !== `compuesto`) return;
       appState.modoAnalisis = modo;
+      appState.autoEjePrincipal = null;
       sincronizarMontajeConPerfil();
       cargarValoresPorDefectoPerfil();
       actualizarBotonesSelector();
@@ -2148,6 +2160,7 @@
       const sport = DEPORTES[appState.deporte];
       if (!sport || !sport.articulaciones[artKey]) return;
       appState.articulacion = artKey;
+      appState.autoEjePrincipal = null;
       sincronizarMontajeConPerfil();
       cargarValoresPorDefectoPerfil();
       actualizarBotonesSelector();
@@ -2664,14 +2677,22 @@
       const canales = obtenerCanalesActivos();
       let valores;
       if (window.KinemaSensorMapping) {
+        const ejePrevio = appState.autoEjePrincipal;
+        if (appState.orientacionSensor === `auto-universal` && window.KinemaSensorMapping.actualizarAutoEje) {
+          appState.autoEjePrincipal = window.KinemaSensorMapping.actualizarAutoEje(appState.autoEjePrincipal, localAngles);
+        }
         const res = window.KinemaSensorMapping.mapearIMUPorColocacion({
           localAngles: localAngles,
           canales: canales,
           orientacion: appState.orientacionSensor,
           ladoCorporal: appState.ladoCorporal,
-          invertirPolaridad: appState.invertirPolaridad
+          invertirPolaridad: appState.invertirPolaridad,
+          autoAxis: appState.autoEjePrincipal
         });
         valores = res.valores;
+        if (!ejePrevio && appState.autoEjePrincipal) {
+          actualizarUIColocacionSensor();
+        }
       } else {
         valores = canales.map(function(ch, idx) {
           const ang = idx === 0 ? localAngles.x : (idx === 1 ? localAngles.z : localAngles.y);
@@ -2701,12 +2722,14 @@
 
     function calibrarCeroAnatomico(esAuto) {
       appState.calibracionPendienteAuto = false;
+      appState.autoEjePrincipal = null;
       ultimoImuEvalTs = 0;
       appState.calibracionOffset = {
         beta: appState.imuCrudo.beta,
         gamma: appState.imuCrudo.gamma,
         alpha: appState.imuCrudo.alpha
       };
+      actualizarUIColocacionSensor();
       const badge = document.getElementById(`calib-offset-badge`);
       if (badge) {
         badge.textContent = `Cero 0°: β${appState.calibracionOffset.beta.toFixed(0)}° γ${appState.calibracionOffset.gamma.toFixed(0)}°`;
@@ -3548,6 +3571,7 @@
       appState.ultimoEventoHapticoTexto = `En espera de desviación articular.`;
       appState.historialSeries = [];
       appState.montajePersonalizado = false;
+      appState.autoEjePrincipal = null;
       appState.ladoCorporal = `derecho`;
       appState.invertirPolaridad = false;
       sincronizarMontajeConPerfil();

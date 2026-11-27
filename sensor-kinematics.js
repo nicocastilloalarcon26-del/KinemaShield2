@@ -5,6 +5,12 @@
   const RAD_TO_DEG = 180 / Math.PI;
 
   const ORIENTACIONES_SENSOR = {
+    'auto-universal': {
+      id: 'auto-universal',
+      nombre: 'Auto 360° · Cualquier Posición en el Segmento (Recomendado)',
+      corto: 'Auto 360°',
+      descripcion: 'Detecta automáticamente el plano de movimiento sin importar en qué cara, ángulo o giro del cuerpo coloques el celular.'
+    },
     'vertical-anterior': {
       id: 'vertical-anterior',
       nombre: 'Vertical · Cara Anterior',
@@ -39,145 +45,145 @@
 
   const PERFILES_MONTAJE = {
     'general.hombro': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Brazo distal (cara antero-lateral del húmero)',
-      indicacion: 'Coloca el celular vertical en brazalete sobre el brazo, puerto USB hacia el codo; funciona tanto con la cámara hacia el frente como hacia ti.',
+      orientacion: 'auto-universal',
+      segmento: 'Brazo distal (cualquier cara o ángulo del húmero)',
+      indicacion: 'Sujeta el celular en cualquier cara o posición del brazo; tras pulsar Cero 0°, detecta automáticamente el plano real de elevación.',
       posturaCero: 'Brazo relajado al costado del tronco (0°).',
       svgAnchor: 'brazo'
     },
     'general.codo': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Antebrazo proximal (cara anterior)',
-      indicacion: 'Fija el celular vertical 3–5 cm debajo del codo, puerto USB hacia la muñeca (cámara al frente o hacia ti).',
+      orientacion: 'auto-universal',
+      segmento: 'Antebrazo proximal (cualquier cara o giro)',
+      indicacion: 'Fija el celular en cualquier posición sobre el antebrazo (frente, costado, horizontal o invertido) y pulsa Cero 0°.',
       posturaCero: 'Brazo extendido en línea neutra (0°).',
       svgAnchor: 'antebrazo'
     },
     'general.rodilla': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Tibia proximal (cara antero-lateral)',
-      indicacion: 'Colócalo 3 cm debajo de la rótula sin cubrir la articulación; puerto USB hacia el tobillo (cámara al frente o hacia ti).',
+      orientacion: 'auto-universal',
+      segmento: 'Tibia proximal (cualquier cara bajo la rótula)',
+      indicacion: 'Colócalo 3 cm debajo de la rótula en cualquier cara o ángulo de la pierna; se adapta automáticamente al movimiento real.',
       posturaCero: 'De pie con rodilla recta y pie alineado (0°).',
       svgAnchor: 'tibia'
     },
     'general.tobillo': {
-      orientacion: 'plano-empeine',
-      segmento: 'Empeine / dorso del pie',
-      indicacion: 'Sujeta el celular plano sobre el empeine/cordones con la pantalla arriba y borde superior hacia los dedos.',
+      orientacion: 'auto-universal',
+      segmento: 'Empeine / dorso del pie o tobillo (cualquier orientación)',
+      indicacion: 'Sujeta el celular sobre el empeine o alrededor del tobillo en cualquier posición; calibra Cero 0° antes de mover.',
       posturaCero: 'Pie apoyado plano en el suelo a 90° con la tibia (0°).',
       svgAnchor: 'pie'
     },
     'general.compuesto': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Tibia proximal (cara antero-lateral)',
-      indicacion: 'Banda antideslizante bajo la rótula; mide flexión, valgo y acoplamiento sin errores por giro horizontal.',
+      orientacion: 'auto-universal',
+      segmento: 'Tibia proximal (cualquier cara o giro)',
+      indicacion: 'Banda antideslizante bajo la rótula en cualquier posición; separa automáticamente la flexión sagital de la desviación en valgo.',
       posturaCero: 'Postura erguida simétrica antes de saltar o bajar en sentadilla (0°).',
       svgAnchor: 'tibia'
     },
 
     'beisbol.hombro': {
-      orientacion: 'vertical-lateral',
-      segmento: 'Antebrazo / Húmero lateral (brazo de lanzar)',
-      indicacion: 'Fija el sensor en cara lateral del antebrazo/brazo para registrar rotación externa y abducción.',
+      orientacion: 'auto-universal',
+      segmento: 'Antebrazo / Húmero (brazo de lanzar, cualquier posición)',
+      indicacion: 'Fija el sensor en cualquier cara del brazo de lanzar y pulsa Cero 0° para medir rotación externa y desviación.',
       posturaCero: 'Hombro abducido a 90° con antebrazo horizontal al frente (0°).',
       svgAnchor: 'brazo'
     },
     'beisbol.codo': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Antebrazo proximal (cara anterior)',
-      indicacion: 'Banda 4 cm debajo del pliegue del codo, pantalla al frente/palma para priorizar valgo medial (Canal A) y flexión (Canal B).',
+      orientacion: 'auto-universal',
+      segmento: 'Antebrazo proximal (cualquier cara o ángulo)',
+      indicacion: 'Banda 4 cm debajo del pliegue del codo en cualquier posición; separa la flexión principal del estrés en valgo.',
       posturaCero: 'Brazo extendido con palma al frente en neutro anatómico (0°).',
       svgAnchor: 'antebrazo'
     },
     'beisbol.rodilla': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Tibia proximal (pierna delantera de apoyo)',
-      indicacion: 'Pierna adelantada del lanzador, vertical 3 cm bajo la rótula con puerto hacia el tobillo.',
+      orientacion: 'auto-universal',
+      segmento: 'Tibia proximal (pierna delantera, cualquier cara)',
+      indicacion: 'Pierna adelantada del lanzador, 3 cm bajo la rótula en cualquier posición u orientación.',
       posturaCero: 'De pie en postura neutra antes de la zancada (0°).',
       svgAnchor: 'tibia'
     },
     'beisbol.tobillo': {
-      orientacion: 'plano-empeine',
-      segmento: 'Empeine del pie de apoyo',
-      indicacion: 'Fijación plana sobre el dorso del calzado/empeine con pantalla arriba y borde superior hacia la puntera.',
+      orientacion: 'auto-universal',
+      segmento: 'Empeine / tobillo de apoyo (cualquier orientación)',
+      indicacion: 'Fijación sobre el calzado o tobillo en cualquier ángulo; calibra Cero 0° en apoyo neutro.',
       posturaCero: 'Pie apoyado plano sobre terreno o montículo (0°).',
       svgAnchor: 'pie'
     },
     'beisbol.compuesto': {
-      orientacion: 'vertical-lateral',
-      segmento: 'Brazo dominante (húmero/antebrazo lateral)',
-      indicacion: 'Sensor maestro en cara lateral del brazo de lanzar; acopla rotación de hombro, valgo de codo y referencia de apoyo.',
+      orientacion: 'auto-universal',
+      segmento: 'Brazo dominante (cualquier posición en húmero/antebrazo)',
+      indicacion: 'Sensor maestro en el brazo de lanzar en cualquier ángulo; acopla cadena cinética tras calibrar Cero 0°.',
       posturaCero: 'De pie con brazo neutro antes de iniciar el wind-up (0°).',
       svgAnchor: 'brazo'
     },
 
     'futbol.rodilla': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Tibia proximal (bajo rótula / sobre espinillera)',
-      indicacion: 'Vertical en la tibia proximal para capturar flexión de frenado y valgo dinámico en cortes laterales.',
+      orientacion: 'auto-universal',
+      segmento: 'Tibia proximal / espinillera (cualquier cara)',
+      indicacion: 'Colócalo en cualquier posición sobre la tibia proximal para capturar flexión de frenado y valgo dinámico.',
       posturaCero: 'De pie con rodilla extendida en postura atlética neutra (0°).',
       svgAnchor: 'tibia'
     },
     'futbol.tobillo': {
-      orientacion: 'plano-empeine',
-      segmento: 'Empeine / dorso del botín',
-      indicacion: 'Perfil bajo sobre empeine del botín con pantalla arriba para aislar inversión lateral (Canal A) y eversión/rotación (Canal B).',
+      orientacion: 'auto-universal',
+      segmento: 'Empeine / botín / tobillo (cualquier orientación)',
+      indicacion: 'Perfil bajo sobre empeine o tobillo en cualquier ángulo para aislar inversión lateral y eversión.',
       posturaCero: 'Pie apoyado plano sobre césped antes del cambio de dirección (0°).',
       svgAnchor: 'pie'
     },
     'futbol.hombro': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Brazo distal (cara anterior)',
-      indicacion: 'Brazalete vertical sobre el brazo con puerto hacia el codo para medir elevación y abducción en disputas.',
+      orientacion: 'auto-universal',
+      segmento: 'Brazo distal (cualquier cara o giro)',
+      indicacion: 'Brazalete en el brazo en cualquier posición para medir elevación y abducción en disputas.',
       posturaCero: 'Brazo relajado al costado del torso en carrera neutra (0°).',
       svgAnchor: 'brazo'
     },
     'futbol.codo': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Antebrazo proximal (cara anterior)',
-      indicacion: 'Vertical 3–5 cm debajo del codo con puerto hacia la mano.',
+      orientacion: 'auto-universal',
+      segmento: 'Antebrazo proximal (cualquier orientación)',
+      indicacion: '3–5 cm debajo del codo en cualquier ángulo o cara.',
       posturaCero: 'Brazo extendido en línea neutra (0°).',
       svgAnchor: 'antebrazo'
     },
     'futbol.compuesto': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Tibia proximal (cara antero-lateral)',
-      indicacion: 'Banda bajo la rótula con pantalla al frente; captura flexión de frenado, valgo dinámico y rotación tibial.',
+      orientacion: 'auto-universal',
+      segmento: 'Tibia proximal (cualquier cara o ángulo)',
+      indicacion: 'Banda bajo la rótula en cualquier posición; captura flexión de frenado y valgo dinámico automáticamente.',
       posturaCero: 'De pie mirando al frente antes de ejecutar el corte (0°).',
       svgAnchor: 'tibia'
     },
 
     'natacion.hombro': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Brazo proximal IP68 (cara anterior del húmero)',
-      indicacion: 'Banda estanca IP68 en el brazo con perfil hidrodinámico, borde superior hacia el hombro y puerto hacia el codo.',
+      orientacion: 'auto-universal',
+      segmento: 'Brazo proximal IP68 (cualquier cara del húmero)',
+      indicacion: 'Banda estanca IP68 en el brazo en cualquier orientación; mide elevación y cruce respecto al Cero 0°.',
       posturaCero: 'Brazo extendido pegado al costado del tronco (0°).',
       svgAnchor: 'brazo'
     },
     'natacion.codo': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Antebrazo proximal IP68 (cara anterior)',
-      indicacion: 'Fijación estanca 4 cm debajo del codo; alinear en escuadra de 90° antes de calibrar Cero 0°.',
+      orientacion: 'auto-universal',
+      segmento: 'Antebrazo proximal IP68 (cualquier cara)',
+      indicacion: 'Fijación estanca 4 cm debajo del codo en cualquier ángulo; alinear en escuadra de 90° antes de pulsar Cero 0°.',
       posturaCero: 'Antebrazo en escuadra de 90° (referencia codo alto neutro).',
       svgAnchor: 'antebrazo'
     },
     'natacion.rodilla': {
-      orientacion: 'vertical-anterior',
-      segmento: 'Tibia proximal IP68 (cara anterior)',
-      indicacion: 'Banda estanca bajo la rótula; flexión sagital en patada de braza y vigilancia de valgo medial.',
+      orientacion: 'auto-universal',
+      segmento: 'Tibia proximal IP68 (cualquier cara)',
+      indicacion: 'Banda estanca bajo la rótula en cualquier orientación; mide flexión en patada de braza y valgo medial.',
       posturaCero: 'Rodilla flexionada a 90° en posición de recobro neutro.',
       svgAnchor: 'tibia'
     },
     'natacion.tobillo': {
-      orientacion: 'plano-empeine',
-      segmento: 'Empeine del pie IP68',
-      indicacion: 'Banda plana sumergible sobre el empeine, pantalla arriba y borde superior hacia los dedos.',
+      orientacion: 'auto-universal',
+      segmento: 'Empeine / tobillo IP68 (cualquier orientación)',
+      indicacion: 'Banda plana sumergible sobre el empeine o tobillo en cualquier ángulo.',
       posturaCero: 'Tobillo en escuadra neutra a 90° respecto a la tibia (0°).',
       svgAnchor: 'pie'
     },
     'natacion.compuesto': {
-      orientacion: 'horizontal-banda',
-      segmento: 'Esternón (banda pectoral horizontal IP68)',
-      indicacion: 'Celular horizontal en el esternón (pantalla afuera, borde superior hacia un costado); mide rolido de tronco.',
+      orientacion: 'auto-universal',
+      segmento: 'Esternón / banda pectoral IP68 (cualquier posición)',
+      indicacion: 'Celular en el pecho/esternón en cualquier ángulo; detecta automáticamente el eje principal de rolido tras pulsar Cero 0°.',
       posturaCero: 'Nadador en posición hidrodinámica horizontal plana (0° rolido).',
       svgAnchor: 'pecho'
     }
@@ -262,10 +268,39 @@
     };
   }
 
+  function actualizarAutoEje(currentAxis, localAngles) {
+    if (currentAxis && typeof currentAxis.x === 'number') {
+      return currentAxis;
+    }
+    const x = localAngles.x || 0;
+    const y = localAngles.y || 0;
+    const z = localAngles.z || 0;
+    const norm = Math.sqrt(x * x + y * y + z * z);
+    const mag = typeof localAngles.total === 'number' ? localAngles.total : norm;
+    if (mag < 12 || norm < 1e-6) return null;
+    return { x: x / norm, y: y / norm, z: z / norm };
+  }
+
+  function calcularPlanoDominante(canales) {
+    if (!canales || !canales.length) return 'sagital';
+    if (canales[0].plano === 'axial' && canales.some(function (c) { return (c.neutro || 0) > 0; })) {
+      return 'axial';
+    }
+    if (canales.some(function (c) { return c.plano === 'sagital'; })) {
+      return 'sagital';
+    }
+    return canales[0].plano || 'sagital';
+  }
+
   function resolverEjePorOrientacion(orientacion, plano, ladoCorporal) {
     const sideSign = ladoCorporal === 'izquierdo' ? -1 : 1;
-    const ori = ORIENTACIONES_SENSOR[orientacion] ? orientacion : 'vertical-anterior';
+    const ori = ORIENTACIONES_SENSOR[orientacion] ? orientacion : 'auto-universal';
 
+    if (ori === 'auto-universal') {
+      if (plano === 'sagital') return { eje: 'auto-proj', signo: 1, etiqueta: 'Eje principal 3D (Auto)' };
+      if (plano === 'frontal') return { eje: 'auto-ortho', signo: sideSign, etiqueta: 'Desviación lateral 3D (Auto)' };
+      return { eje: 'auto-ortho', signo: sideSign, etiqueta: 'Rotación/plano sec. 3D (Auto)' };
+    }
     if (ori === 'vertical-lateral') {
       if (plano === 'sagital') return { eje: 'z', signo: sideSign, etiqueta: `Z pantalla (${sideSign > 0 ? '+' : '-'})` };
       if (plano === 'frontal') return { eje: 'x', signo: sideSign, etiqueta: `Pitch X (${sideSign > 0 ? '+' : '-'})` };
@@ -292,7 +327,7 @@
     return { eje: 'z', signo: sideSign, etiqueta: `Giro Z (${sideSign > 0 ? '+' : '-'})` };
   }
 
-  function calcularValorCanal(localAngles, chCfg, orientacion, ladoCorporal, invertirPolaridad) {
+  function calcularValorCanal(localAngles, chCfg, orientacion, ladoCorporal, invertirPolaridad, autoStats) {
     const plano = chCfg.plano || 'sagital';
     const map = resolverEjePorOrientacion(orientacion, plano, ladoCorporal);
     const pol = invertirPolaridad ? -1 : 1;
@@ -306,7 +341,10 @@
     }
 
     let rawDelta;
-    if (map.eje === 'total') {
+    if (orientacion === 'auto-universal' && autoStats) {
+      const esDominante = plano === autoStats.domPlane;
+      rawDelta = (esDominante ? autoStats.projDeg : autoStats.orthoDeg) * pol;
+    } else if (map.eje === 'total') {
       const tot = typeof localAngles.total === 'number'
         ? localAngles.total
         : Math.sqrt((localAngles.x || 0) * (localAngles.x || 0) + (localAngles.y || 0) * (localAngles.y || 0) + (localAngles.z || 0) * (localAngles.z || 0));
@@ -326,22 +364,51 @@
     }
 
     const clamped = Math.max(chCfg.min, Math.min(chCfg.max, Math.round(valor)));
-    return { valor: clamped, etiquetaEje: map.etiqueta };
+    return {
+      valor: clamped,
+      etiquetaEje: (orientacion === 'auto-universal' && autoStats && plano === autoStats.domPlane)
+        ? 'Eje principal 3D (Auto)'
+        : map.etiqueta
+    };
   }
 
   function mapearIMUPorColocacion(params) {
     const localAngles = params.localAngles || { x: 0, y: 0, z: 0, total: 0 };
     const canales = params.canales || [];
-    const orientacion = params.orientacion || 'vertical-anterior';
+    const orientacion = params.orientacion || 'auto-universal';
     const ladoCorporal = params.ladoCorporal || 'derecho';
     const invertirPolaridad = Boolean(params.invertirPolaridad);
+    const autoAxis = params.autoAxis || null;
+
+    let autoStats = null;
+    if (orientacion === 'auto-universal') {
+      const x = localAngles.x || 0;
+      const y = localAngles.y || 0;
+      const z = localAngles.z || 0;
+      const mag = typeof localAngles.total === 'number' ? localAngles.total : Math.sqrt(x * x + y * y + z * z);
+      let projDeg = mag;
+      let orthoDeg = 0;
+      if (autoAxis) {
+        const dot = x * autoAxis.x + y * autoAxis.y + z * autoAxis.z;
+        const rx = x - dot * autoAxis.x;
+        const ry = y - dot * autoAxis.y;
+        const rz = z - dot * autoAxis.z;
+        projDeg = dot;
+        orthoDeg = Math.sqrt(rx * rx + ry * ry + rz * rz);
+      }
+      autoStats = {
+        domPlane: calcularPlanoDominante(canales),
+        projDeg: projDeg,
+        orthoDeg: orthoDeg
+      };
+    }
 
     const valores = [];
     const etiquetas = [];
 
     for (let i = 0; i < canales.length; i++) {
       const ch = canales[i];
-      const res = calcularValorCanal(localAngles, ch, orientacion, ladoCorporal, invertirPolaridad);
+      const res = calcularValorCanal(localAngles, ch, orientacion, ladoCorporal, invertirPolaridad, autoStats);
       valores.push(res.valor);
       etiquetas.push(res.etiquetaEje);
     }
@@ -364,6 +431,8 @@
     multiply3x3: multiply3x3,
     upVectorInPhoneFrame: upVectorInPhoneFrame,
     computeRelativeLocalAngles: computeRelativeLocalAngles,
+    actualizarAutoEje: actualizarAutoEje,
+    calcularPlanoDominante: calcularPlanoDominante,
     resolverEjePorOrientacion: resolverEjePorOrientacion,
     mapearIMUPorColocacion: mapearIMUPorColocacion
   };
