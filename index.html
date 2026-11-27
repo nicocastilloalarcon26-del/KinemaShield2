@@ -1085,6 +1085,7 @@
             <div>
               <label for="select-sensor-orientation" class="data-label" style="display: block; margin-bottom: var(--space-2xs);">Orientación física del celular en la banda</label>
               <select id="select-sensor-orientation" class="mount-select" onchange="cambiarOrientacionSensor(this.value)">
+                <option value="vertical-libre">Vertical · Cualquier Dirección Horizontal (Auto)</option>
                 <option value="vertical-anterior">Vertical · Cara Anterior (pantalla al frente, puerto abajo)</option>
                 <option value="vertical-lateral">Vertical · Cara Lateral (pantalla hacia afuera del brazo/pierna)</option>
                 <option value="vertical-invertido">Vertical · Invertido (puerto USB hacia arriba)</option>
@@ -1101,7 +1102,7 @@
               <button type="button" class="btn btn-sm" id="btn-toggle-polarity" aria-pressed="false" onclick="alternarInvertirPolaridad()">Invertir signo (±)</button>
             </div>
 
-            <span class="data-label" id="imu-axis-mapping-caption" style="color: var(--primary);">Ejes activos: Canal A: Pitch X (+) · Canal B: Z pantalla (+)</span>
+            <span class="data-label" id="imu-axis-mapping-caption" style="color: var(--primary);">Invariante a dirección horizontal (Yaw α ignorado)</span>
           </div>
 
           <div id="imu-raw-section">
@@ -1958,7 +1959,7 @@
       filtro12HzActivo: false,
       valoresIndividuales: { primario: 58, secundario: 4 },
       valoresCompuestos: [62, 4, 19],
-      orientacionSensor: `vertical-anterior`,
+      orientacionSensor: `vertical-libre`,
       montajePersonalizado: false,
       ladoCorporal: `derecho`,
       invertirPolaridad: false,
@@ -2615,7 +2616,7 @@
           localAngles = {
             x: appState.imuCrudo.beta - appState.calibracionOffset.beta,
             y: appState.imuCrudo.gamma - appState.calibracionOffset.gamma,
-            z: ((appState.imuCrudo.alpha - appState.calibracionOffset.alpha + 540) % 360) - 180
+            z: 0
           };
         }
 
@@ -2701,6 +2702,7 @@
 
     function calibrarCeroAnatomico(esAuto) {
       appState.calibracionPendienteAuto = false;
+      ultimoImuEvalTs = 0;
       appState.calibracionOffset = {
         beta: appState.imuCrudo.beta,
         gamma: appState.imuCrudo.gamma,
