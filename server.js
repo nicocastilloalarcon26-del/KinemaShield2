@@ -13,6 +13,10 @@ app.get(['/', '/index.html'], (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+app.get('/sensor-kinematics.js', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'sensor-kinematics.js'));
+});
+
 app.use('/assets', express.static(path.join(__dirname, 'public', 'assets')));
 
 app.get('*', (_req, res) => {
