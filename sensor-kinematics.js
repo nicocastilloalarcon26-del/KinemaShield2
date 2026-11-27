@@ -46,144 +46,144 @@
   const PERFILES_MONTAJE = {
     'general.hombro': {
       orientacion: 'auto-universal',
-      segmento: 'Brazo distal (cualquier cara o ángulo del húmero)',
-      indicacion: 'Sujeta el celular en cualquier cara o posición del brazo; tras pulsar Cero 0°, detecta automáticamente el plano real de elevación.',
+      segmento: 'Punto 1: Esternón / T1–T3 · Punto 2: Brazo ext. (4–5 cm sobre codo)',
+      indicacion: 'Coloca el sensor en la cara lateral externa del brazo bajo el deltoides (4–5 cm arriba del codo, sin masa muscular) y pulsa Cero 0°.',
       posturaCero: 'Brazo relajado al costado del tronco (0°).',
       svgAnchor: 'brazo'
     },
     'general.codo': {
       orientacion: 'auto-universal',
-      segmento: 'Antebrazo proximal (cualquier cara o giro)',
-      indicacion: 'Fija el celular en cualquier posición sobre el antebrazo (frente, costado, horizontal o invertido) y pulsa Cero 0°.',
+      segmento: 'Punto 1: Brazo ext. (4–5 cm sobre codo) · Punto 2: Dorso distal muñeca',
+      indicacion: 'Coloca el sensor en la cara dorsal distal del antebrazo/muñeca (zona ósea sin músculo) y pulsa Cero 0°.',
       posturaCero: 'Brazo extendido en línea neutra (0°).',
       svgAnchor: 'antebrazo'
     },
     'general.rodilla': {
       orientacion: 'auto-universal',
-      segmento: 'Tibia proximal (cualquier cara bajo la rótula)',
-      indicacion: 'Colócalo 3 cm debajo de la rótula en cualquier cara o ángulo de la pierna; se adapta automáticamente al movimiento real.',
+      segmento: 'Punto 1: Muslo ext. (5–8 cm sobre rótula) · Punto 2: Cara antero-interna tibia',
+      indicacion: 'Fíjalo en la cara plana antero-interna de la espinilla justo debajo de la rodilla (hueso cerca de la piel) y pulsa Cero 0°.',
       posturaCero: 'De pie con rodilla recta y pie alineado (0°).',
       svgAnchor: 'tibia'
     },
     'general.tobillo': {
       orientacion: 'auto-universal',
-      segmento: 'Empeine / dorso del pie o tobillo (cualquier orientación)',
-      indicacion: 'Sujeta el celular sobre el empeine o alrededor del tobillo en cualquier posición; calibra Cero 0° antes de mover.',
+      segmento: 'Punto 1: Tercio inf. tibia (5 cm sobre tobillo) · Punto 2: Empeine o talón',
+      indicacion: 'Sujeta el sensor sobre el empeine (dorso del mediopié) o parte trasera del talón del calzado y pulsa Cero 0°.',
       posturaCero: 'Pie apoyado plano en el suelo a 90° con la tibia (0°).',
       svgAnchor: 'pie'
     },
     'general.compuesto': {
       orientacion: 'auto-universal',
-      segmento: 'Tibia proximal (cualquier cara o giro)',
-      indicacion: 'Banda antideslizante bajo la rótula en cualquier posición; separa automáticamente la flexión sagital de la desviación en valgo.',
+      segmento: 'Punto 1: Muslo ext. (5–8 cm sobre rótula) · Punto 2: Espinilla antero-interna',
+      indicacion: 'Fijación en zona ósea de espinilla bajo la rodilla; separa automáticamente la flexión sagital del valgo dinámico.',
       posturaCero: 'Postura erguida simétrica antes de saltar o bajar en sentadilla (0°).',
       svgAnchor: 'tibia'
     },
 
     'beisbol.hombro': {
       orientacion: 'auto-universal',
-      segmento: 'Antebrazo / Húmero (brazo de lanzar, cualquier posición)',
-      indicacion: 'Fija el sensor en cualquier cara del brazo de lanzar y pulsa Cero 0° para medir rotación externa y desviación.',
+      segmento: 'Punto 1: Esternón / T1–T3 · Punto 2: Brazo ext. (4–5 cm sobre codo)',
+      indicacion: 'Colócalo bajo el deltoides en la cara lateral externa del brazo de lanzar y pulsa Cero 0° para medir armado y abducción.',
       posturaCero: 'Hombro abducido a 90° con antebrazo horizontal al frente (0°).',
       svgAnchor: 'brazo'
     },
     'beisbol.codo': {
       orientacion: 'auto-universal',
-      segmento: 'Antebrazo proximal (cualquier cara o ángulo)',
-      indicacion: 'Banda 4 cm debajo del pliegue del codo en cualquier posición; separa la flexión principal del estrés en valgo.',
+      segmento: 'Punto 1: Brazo ext. (reutilizable) · Punto 2: Dorso distal antebrazo/muñeca',
+      indicacion: 'Fija el sensor en el tercio distal dorsal del antebrazo (sobre huesos de muñeca) y pulsa Cero 0°.',
       posturaCero: 'Brazo extendido con palma al frente en neutro anatómico (0°).',
       svgAnchor: 'antebrazo'
     },
     'beisbol.rodilla': {
       orientacion: 'auto-universal',
-      segmento: 'Tibia proximal (pierna delantera, cualquier cara)',
-      indicacion: 'Pierna adelantada del lanzador, 3 cm bajo la rótula en cualquier posición u orientación.',
+      segmento: 'Punto 1: Muslo ext. (5–8 cm sobre rótula) · Punto 2: Espinilla antero-interna',
+      indicacion: 'Pierna adelantada de apoyo: cara plana antero-interna de la tibia justo debajo de la rodilla.',
       posturaCero: 'De pie en postura neutra antes de la zancada (0°).',
       svgAnchor: 'tibia'
     },
     'beisbol.tobillo': {
       orientacion: 'auto-universal',
-      segmento: 'Empeine / tobillo de apoyo (cualquier orientación)',
-      indicacion: 'Fijación sobre el calzado o tobillo en cualquier ángulo; calibra Cero 0° en apoyo neutro.',
+      segmento: 'Punto 1: Tercio inf. tibia (5 cm) · Punto 2: Empeine o talón del calzado',
+      indicacion: 'Sobre empeine (pie delantero) o talón del calzado (pie trasero al pivotar); calibra Cero 0° en apoyo neutro.',
       posturaCero: 'Pie apoyado plano sobre terreno o montículo (0°).',
       svgAnchor: 'pie'
     },
     'beisbol.compuesto': {
       orientacion: 'auto-universal',
-      segmento: 'Brazo dominante (cualquier posición en húmero/antebrazo)',
-      indicacion: 'Sensor maestro en el brazo de lanzar en cualquier ángulo; acopla cadena cinética tras calibrar Cero 0°.',
+      segmento: 'Punto 1: Esternón / T1–T3 · Punto 2: Brazo ext. + Dorso muñeca',
+      indicacion: 'Sensor maestro en cara lateral externa del brazo (4–5 cm sobre codo); acopla cadena de lanzamiento tras Cero 0°.',
       posturaCero: 'De pie con brazo neutro antes de iniciar el wind-up (0°).',
       svgAnchor: 'brazo'
     },
 
     'futbol.rodilla': {
       orientacion: 'auto-universal',
-      segmento: 'Tibia proximal / espinillera (cualquier cara)',
-      indicacion: 'Colócalo en cualquier posición sobre la tibia proximal para capturar flexión de frenado y valgo dinámico.',
+      segmento: 'Punto 1: Muslo ext. (5–8 cm sobre rótula) · Punto 2: Cara antero-interna tibia',
+      indicacion: 'Fíjalo en la cara plana antero-interna de la espinilla justo debajo de la rodilla para medir flexión al aterrizar y valgo.',
       posturaCero: 'De pie con rodilla extendida en postura atlética neutra (0°).',
       svgAnchor: 'tibia'
     },
     'futbol.tobillo': {
       orientacion: 'auto-universal',
-      segmento: 'Empeine / botín / tobillo (cualquier orientación)',
-      indicacion: 'Perfil bajo sobre empeine o tobillo en cualquier ángulo para aislar inversión lateral y eversión.',
+      segmento: 'Punto 1: Tercio inf. tibia (5 cm) · Punto 2: Empeine o talón del botín',
+      indicacion: 'Perfil bajo sobre el empeine o talón del botín; aísla inversión lateral, eversión y flexión plantar en golpeo.',
       posturaCero: 'Pie apoyado plano sobre césped antes del cambio de dirección (0°).',
       svgAnchor: 'pie'
     },
     'futbol.hombro': {
       orientacion: 'auto-universal',
-      segmento: 'Brazo distal (cualquier cara o giro)',
-      indicacion: 'Brazalete en el brazo en cualquier posición para medir elevación y abducción en disputas.',
+      segmento: 'Punto 1: Esternón / T1–T3 · Punto 2: Brazo ext. (4–5 cm sobre codo)',
+      indicacion: 'Cara lateral externa del tercio distal del húmero (bajo deltoides) para medir elevación y abducción en choques/caídas.',
       posturaCero: 'Brazo relajado al costado del torso en carrera neutra (0°).',
       svgAnchor: 'brazo'
     },
     'futbol.codo': {
       orientacion: 'auto-universal',
-      segmento: 'Antebrazo proximal (cualquier orientación)',
-      indicacion: '3–5 cm debajo del codo en cualquier ángulo o cara.',
+      segmento: 'Punto 1: Brazo ext. · Punto 2: Dorso distal antebrazo/muñeca',
+      indicacion: 'Cara dorsal distal del antebrazo sobre huesos de la muñeca; vigila extensión e hiperextensión en apoyo tras caída.',
       posturaCero: 'Brazo extendido en línea neutra (0°).',
       svgAnchor: 'antebrazo'
     },
     'futbol.compuesto': {
       orientacion: 'auto-universal',
-      segmento: 'Tibia proximal (cualquier cara o ángulo)',
-      indicacion: 'Banda bajo la rótula en cualquier posición; captura flexión de frenado y valgo dinámico automáticamente.',
+      segmento: 'Punto 1: Muslo ext. (5–8 cm) · Punto 2: Espinilla antero-interna',
+      indicacion: 'Zona ósea de la espinilla bajo la rodilla; captura flexión, valgo dinámico y rotación tibial en frenado.',
       posturaCero: 'De pie mirando al frente antes de ejecutar el corte (0°).',
       svgAnchor: 'tibia'
     },
 
     'natacion.hombro': {
       orientacion: 'auto-universal',
-      segmento: 'Brazo proximal IP68 (cualquier cara del húmero)',
-      indicacion: 'Banda estanca IP68 en el brazo en cualquier orientación; mide elevación y cruce respecto al Cero 0°.',
+      segmento: 'Punto 1: Esternón / T1–T3 (IP68) · Punto 2: Brazo ext. (4–5 cm sobre codo)',
+      indicacion: 'Banda estanca IP68 bajo el deltoides (tercio distal del húmero); mide cruce de línea media y elevación.',
       posturaCero: 'Brazo extendido pegado al costado del tronco (0°).',
       svgAnchor: 'brazo'
     },
     'natacion.codo': {
       orientacion: 'auto-universal',
-      segmento: 'Antebrazo proximal IP68 (cualquier cara)',
-      indicacion: 'Fijación estanca 4 cm debajo del codo en cualquier ángulo; alinear en escuadra de 90° antes de pulsar Cero 0°.',
+      segmento: 'Punto 1: Brazo ext. · Punto 2: Dorso distal muñeca/antebrazo (IP68)',
+      indicacion: 'Fijación estanca sobre el dorso de la muñeca; alinear en escuadra de 90° (Codo Alto) antes de pulsar Cero 0°.',
       posturaCero: 'Antebrazo en escuadra de 90° (referencia codo alto neutro).',
       svgAnchor: 'antebrazo'
     },
     'natacion.rodilla': {
       orientacion: 'auto-universal',
-      segmento: 'Tibia proximal IP68 (cualquier cara)',
-      indicacion: 'Banda estanca bajo la rótula en cualquier orientación; mide flexión en patada de braza y valgo medial.',
-      posturaCero: 'Rodilla flexionada a 90° en posición de recobro neutro.',
+      segmento: 'Punto 1: Muslo ext. (5–8 cm) · Punto 2: Espinilla antero-interna (IP68)',
+      indicacion: 'Cara plana antero-interna de la tibia bajo la rodilla; mide flexión de batido (crol) y valgo en patada de braza.',
+      posturaCero: 'De pie / pierna extendida neutra antes del batido o patada (0°).',
       svgAnchor: 'tibia'
     },
     'natacion.tobillo': {
       orientacion: 'auto-universal',
-      segmento: 'Empeine / tobillo IP68 (cualquier orientación)',
-      indicacion: 'Banda plana sumergible sobre el empeine o tobillo en cualquier ángulo.',
+      segmento: 'Punto 1: Tercio inf. tibia (5 cm) · Punto 2: Empeine o talón (IP68)',
+      indicacion: 'Banda plana sumergible sobre empeine o talón; mide flexión plantar en batido y eversión en patada de pecho.',
       posturaCero: 'Tobillo en escuadra neutra a 90° respecto a la tibia (0°).',
       svgAnchor: 'pie'
     },
     'natacion.compuesto': {
       orientacion: 'auto-universal',
-      segmento: 'Esternón / banda pectoral IP68 (cualquier posición)',
-      indicacion: 'Celular en el pecho/esternón en cualquier ángulo; detecta automáticamente el eje principal de rolido tras pulsar Cero 0°.',
+      segmento: 'Punto 1: Esternón / T1–T3 · Punto 2: Brazo ext. + Dorso muñeca (IP68)',
+      indicacion: 'Referencia dual pecho/brazo; mide rolido de tronco, codo alto (90°–120°) y elevación tras pulsar Cero 0°.',
       posturaCero: 'Nadador en posición hidrodinámica horizontal plana (0° rolido).',
       svgAnchor: 'pecho'
     }

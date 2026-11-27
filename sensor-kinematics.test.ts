@@ -105,17 +105,19 @@ test('horizontal-banda maps axial trunk roll (natacion compuesto) to local X and
   assert.deepEqual(res.valores, [40, 98, 145]);
 });
 
-test('all 20 sport/joint and compound mounting profiles exist', () => {
+test('all 20 sport/joint and compound mounting profiles exist with Punto 1 & Punto 2 bony landmarks', () => {
   const sports = ['general', 'beisbol', 'futbol', 'natacion'];
   const joints = ['hombro', 'codo', 'rodilla', 'tobillo'];
   for (const s of sports) {
     for (const j of joints) {
       const p = ks.obtenerPerfilMontaje(s, 'individual', j);
-      assert.ok(p && p.segmento && p.orientacion && p.posturaCero, `Missing mount profile for ${s}.${j}`);
+      assert.ok(p && p.segmento && p.indicacion && p.orientacion && p.posturaCero, `Missing mount profile for ${s}.${j}`);
       assert.ok(ks.ORIENTACIONES_SENSOR[p.orientacion], `Invalid orientacion ${p.orientacion} for ${s}.${j}`);
+      assert.ok(p.segmento.includes('Punto 1:') && p.segmento.includes('Punto 2:'), `Missing Punto 1 / Punto 2 in ${s}.${j}`);
     }
     const pc = ks.obtenerPerfilMontaje(s, 'compuesto', 'rodilla');
-    assert.ok(pc && pc.segmento && pc.orientacion && pc.posturaCero, `Missing compound mount for ${s}`);
+    assert.ok(pc && pc.segmento && pc.indicacion && pc.orientacion && pc.posturaCero, `Missing compound mount for ${s}`);
+    assert.ok(pc.segmento.includes('Punto 1:') && pc.segmento.includes('Punto 2:'), `Missing Punto 1 / Punto 2 in ${s}.compuesto`);
   }
   assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'rodilla').orientacion, 'auto-universal');
   assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'hombro').orientacion, 'auto-universal');
