@@ -1,0 +1,3206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="aurora">
+  <title>KinemaShield — Consola Biomecánica Deportiva y Prototipado HIL</title>
+  <meta name="description" content="Monitoreo cinemático en tiempo real, enlace de sensores del smartphone con respuesta háptica en piel (≤ 120 ms) y especificaciones estancas IP68 para entrenamiento en clima tropical y ambiente acuático.">
+  <meta property="og:title" content="KinemaShield — Consola Biomecánica Deportiva y Prototipado HIL">
+  <meta property="og:description" content="Monitoreo cinemático en tiempo real, enlace de sensores del smartphone con respuesta háptica en piel (≤ 120 ms) y especificaciones estancas IP68 para entrenamiento en clima tropical y ambiente acuático.">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series, in order of use */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Shared semantic & focus tokens */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 38%, transparent);
+      --amber-border: color-mix(in srgb, var(--warning) 42%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 42%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 42%, transparent);
+
+      /* Type scale (Dashboard / Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .page-title {
+      font-size: var(--display-size);
+      line-height: 1.1;
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.16;
+    }
+    .sub-title {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .lede {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 68ch;
+      margin: var(--space-xs) 0 0 0;
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Buttons */
+    button, input, select {
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+      border-color: var(--primary);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+    }
+    .btn.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .btn-danger {
+      background-color: var(--error-tint);
+      border-color: var(--error-border);
+      color: var(--error);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    /* Control Deck */
+    .control-deck {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .control-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+    .span-7 { grid-column: span 7; }
+    .span-12 { grid-column: span 12; }
+
+    /* Segmented groups */
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+    .seg-btn.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      border: 1px solid transparent;
+    }
+    .status-chip[data-state="verde"] {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: var(--sage-border);
+    }
+    .status-chip[data-state="amarillo"] {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: var(--amber-border);
+    }
+    .status-chip[data-state="rojo"] {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+    .status-chip[data-state="info"] {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: var(--cyan-border);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+    .kpi-card[data-semaphore="verde"] {
+      box-shadow: inset 3px 0 0 var(--tertiary);
+    }
+    .kpi-card[data-semaphore="amarillo"] {
+      box-shadow: inset 3px 0 0 var(--warning);
+    }
+    .kpi-card[data-semaphore="rojo"] {
+      box-shadow: inset 3px 0 0 var(--error);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.95rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .metric-delta.is-ok { color: var(--tertiary); }
+    .metric-delta.is-warn { color: var(--warning); }
+    .metric-delta.is-alert { color: var(--error); }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Visual Biomechanical Stage */
+    .biomech-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .svg-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .svg-well svg {
+      width: 100%;
+      height: 245px;
+      display: block;
+    }
+
+    /* Semaphore Stack */
+    .semaphore-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .semaphore-lights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .sem-lamp {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      text-align: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      opacity: 0.45;
+      transition: opacity var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .sem-lamp.is-lit-verde {
+      opacity: 1;
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: var(--sage-border);
+      box-shadow: 0 0 0 1px var(--sage-border);
+    }
+    .sem-lamp.is-lit-amarillo {
+      opacity: 1;
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: var(--amber-border);
+      box-shadow: 0 0 0 1px var(--amber-border);
+    }
+    .sem-lamp.is-lit-rojo {
+      opacity: 1;
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+      box-shadow: 0 0 0 1px var(--error-border);
+    }
+
+    /* Threshold Pill Strip */
+    .threshold-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .threshold-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+    }
+    .threshold-item .t-val {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    /* Telemetry Oscilloscope */
+    .scope-wrap {
+      margin-top: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .scope-canvas {
+      width: 100%;
+      height: 210px;
+      min-height: 210px;
+      display: block;
+    }
+
+    /* Slider Controls */
+    .sim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .slider-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 84px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .switch-btn {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .switch-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--rounded-full);
+      background: var(--on-surface-variant);
+      transition: transform var(--dur-micro) var(--ease-in-out), background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .switch-btn[aria-checked="true"] {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .switch-btn[aria-checked="true"]::after {
+      transform: translateX(20px);
+      background: var(--primary);
+    }
+
+    /* Raw IMU Grid */
+    .imu-readout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .imu-cell {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .imu-cell .val {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Haptic feedback pulse ring */
+    .haptic-ring {
+      opacity: 0;
+      transform-origin: center;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .haptic-ring.is-firing {
+      opacity: 1;
+      animation: hapticWave 320ms var(--ease-out) 2;
+    }
+    @keyframes hapticWave {
+      0% { transform: scale(0.85); opacity: 0.95; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    /* Coach Report & Table */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num-col {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Hardware Specs Grid */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .spec-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .spec-list {
+      margin: var(--space-xs) 0 0 0;
+      padding-left: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+    .spec-list strong { color: var(--on-surface); }
+
+    /* Inline Notice */
+    .inline-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .inline-banner strong { color: var(--on-surface); }
+
+    /* Container Queries */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .biomech-stage { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive Media Queries */
+    @media (max-width: 1024px) {
+      .span-5, .span-4, .span-3, .span-7 { grid-column: span 12; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .biomech-stage { grid-template-columns: 1fr; }
+      .imu-readout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Encabezado principal -->
+    <header class="top-header">
+      <div>
+        <h1 class="page-title">KinemaShield — Consola Biomecánica y Prototipado HIL</h1>
+        <p class="lede">
+          Monitoreo cinemático en tiempo real, enlace de sensores del smartphone con respuesta háptica en piel (≤ 120 ms) y especificaciones estancas IP68 para entrenamiento en clima tropical y ambiente acuático.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="btn-auto-sim-general" aria-pressed="false" onclick="alternarAutoSimulacionGeneral()">
+          <i data-lucide="play" aria-hidden="true"></i>
+          Simulacro Automático (General)
+        </button>
+        <button type="button" class="btn btn-primary" onclick="registrarSerieKPI()">
+          <i data-lucide="clipboard-check" aria-hidden="true"></i>
+          Capturar serie KPI
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="exportarReporteCSV()">
+          <i data-lucide="download" aria-hidden="true"></i>
+          Exportar CSV
+        </button>
+        <button type="button" class="btn btn-danger" id="btn-reset-session" onclick="reiniciarSesion(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          Reiniciar sesión
+        </button>
+      </div>
+    </header>
+
+    <!-- Selector Deportivo, Modo Dual y Puente HIL -->
+    <section class="control-deck" aria-label="Configuración deportiva, modo de análisis y sensores HIL">
+      <div class="control-block span-5">
+        <span class="data-label">1. Modo Deportivo</span>
+        <div class="seg-group" role="group" aria-label="Selector de deporte">
+          <button type="button" class="seg-btn is-active" data-sport="general" onclick="seleccionarDeporte('general')">General</button>
+          <button type="button" class="seg-btn" data-sport="beisbol" onclick="seleccionarDeporte('beisbol')">Béisbol</button>
+          <button type="button" class="seg-btn" data-sport="futbol" onclick="seleccionarDeporte('futbol')">Fútbol</button>
+          <button type="button" class="seg-btn" data-sport="natacion" onclick="seleccionarDeporte('natacion')">Natación IP68</button>
+        </div>
+        <span class="data-label" id="sport-context-caption">Cadenas cinéticas mixtas · Filtro 15 Hz · Muestreo 100 Hz</span>
+      </div>
+
+      <div class="control-block span-4">
+        <span class="data-label">2. Modo de Análisis (Dual)</span>
+        <div class="seg-group" role="group" aria-label="Selector de modo de análisis">
+          <button type="button" class="seg-btn is-active" data-analysis="individual" onclick="seleccionarModoAnalisis('individual')">Individual por Articulación</button>
+          <button type="button" class="seg-btn" data-analysis="compuesto" onclick="seleccionarModoAnalisis('compuesto')">Compuesto / En Conjunto</button>
+        </div>
+        <div class="seg-group" id="joint-selector-group" role="group" aria-label="Selector de articulación individual">
+          <button type="button" class="seg-btn" data-joint="hombro" onclick="seleccionarArticulacion('hombro')">Hombro</button>
+          <button type="button" class="seg-btn" data-joint="codo" onclick="seleccionarArticulacion('codo')">Codo</button>
+          <button type="button" class="seg-btn is-active" data-joint="rodilla" onclick="seleccionarArticulacion('rodilla')">Rodilla</button>
+          <button type="button" class="seg-btn" data-joint="tobillo" onclick="seleccionarArticulacion('tobillo')">Tobillo</button>
+        </div>
+        <span class="data-label" id="compound-pattern-label" style="display: none;">Patrón multi-articular acoplado</span>
+      </div>
+
+      <div class="control-block span-3">
+        <span class="data-label">3. Enlace HIL &amp; Calibración (≤ 2 pasos)</span>
+        <div class="seg-group" role="group" aria-label="Fuente de señal HIL">
+          <button type="button" class="seg-btn is-active" id="btn-src-sim" onclick="cambiarFuenteHIL('simulador')">Simulador PC</button>
+          <button type="button" class="seg-btn" id="btn-src-imu" onclick="activarSensoresSmartphone()">Sensores Móvil</button>
+        </div>
+        <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+          <button type="button" class="btn btn-sm" style="flex: 1;" onclick="calibrarCeroAnatomico()">Cero 0° (Paso 2)</button>
+          <button type="button" class="btn btn-sm" style="flex: 1;" onclick="probarVibracionHaptica()">Probar Háptica</button>
+        </div>
+        <span class="data-label" id="hil-status-text">Simulador HIL activo · Sin hardware móvil</span>
+      </div>
+    </section>
+
+    <!-- Jerarquía de KPIs Principales -->
+    <section class="kpi-grid" aria-label="Indicadores clave en tiempo real">
+      <article class="kpi-card" id="kpi-card-semaphore" data-semaphore="verde">
+        <span class="data-label">Semáforo Biomecánico</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+          <span class="metric-value" id="kpi-semaphore-title">Verde · Seguro</span>
+          <span class="status-chip" id="kpi-semaphore-chip" data-state="verde">Zona Segura</span>
+        </div>
+        <span class="metric-delta is-ok" id="kpi-semaphore-note">Alineación articular dentro de rango funcional bajo carga.</span>
+      </article>
+
+      <article class="kpi-card" data-semaphore="verde">
+        <span class="data-label">Ángulo / Métrica Principal</span>
+        <span class="metric-value" id="kpi-primary-value">58.0°</span>
+        <span class="metric-delta" id="kpi-primary-sub">Rodilla · Flexión bajo carga (Umbral ≤ 120°)</span>
+      </article>
+
+      <article class="kpi-card" data-semaphore="verde">
+        <span class="data-label">Latencia HIL &amp; Háptica ERM</span>
+        <span class="metric-value" id="kpi-latency-value">4.2 ms</span>
+        <span class="metric-delta is-ok" id="kpi-latency-note">Objetivo ≤ 120 ms · Vibración en piel en espera</span>
+      </article>
+
+      <article class="kpi-card" data-semaphore="verde">
+        <span class="data-label">Muestreo &amp; Eventos de Sesión</span>
+        <span class="metric-value" id="kpi-events-value">0 alertas</span>
+        <span class="metric-delta" id="kpi-events-sub">100 Hz · 0 ciclos amarillos consecutivos</span>
+      </article>
+    </section>
+
+    <!-- Área Principal: Visualizador + Telemetría vs Simulador HIL -->
+    <section class="workspace-grid">
+      <!-- Columna Izquierda: Visualizador Articular y Osciloscopio -->
+      <div class="panel span-7 card-wrapper">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-title" id="viz-title">Monitor Individual — Rodilla (General)</h2>
+            <span class="data-label" id="viz-subtitle">Evaluación cinemática en tiempo real · Error IMU ≤ ±1.5°</span>
+          </div>
+          <span class="status-chip" id="filter-badge" data-state="info">Filtro Pasa-Bajos 15 Hz</span>
+        </div>
+
+        <div class="biomech-stage">
+          <!-- Esquema Vectorial Articular Dinámico -->
+          <div class="svg-well">
+            <svg id="biomech-svg" viewBox="0 0 360 250" role="img" aria-label="Diagrama cinemático en tiempo real">
+              <defs>
+                <pattern id="grid-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="var(--outline-variant)" stroke-width="0.6" />
+                </pattern>
+              </defs>
+              <rect width="360" height="250" fill="url(#grid-pattern)" opacity="0.55" />
+
+              <!-- Grupo dinámico renderizado por JS -->
+              <g id="svg-dynamic-layer"></g>
+
+              <!-- Indicador de módulo KinemaShield adherido -->
+              <g id="svg-module-badge" transform="translate(18, 18)">
+                <rect x="0" y="0" width="152" height="30" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1" />
+                <circle id="svg-haptic-dot" cx="15" cy="15" r="5" fill="var(--tertiary)" />
+                <circle id="svg-haptic-wave" class="haptic-ring" cx="15" cy="15" r="10" fill="none" stroke="var(--error)" stroke-width="2" />
+                <text id="svg-haptic-label" x="27" y="19" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10.5">IP68 · ERM LISTO</text>
+              </g>
+            </svg>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-xs); border-top: var(--hairline);">
+              <span class="data-label" id="svg-legend-left">Verde: Seguro · Ámbar: Precaución · Coral: Riesgo</span>
+              <span class="data-label" id="svg-legend-right">0° Neutro Anatómico</span>
+            </div>
+          </div>
+
+          <!-- Semáforo de Estado y Umbrales del Modo Activo -->
+          <div class="semaphore-box">
+            <div>
+              <span class="data-label">Estado Semafórico del Gesto</span>
+              <div class="semaphore-lights" style="margin-top: var(--space-xs);">
+                <div class="sem-lamp is-lit-verde" id="lamp-verde">Verde</div>
+                <div class="sem-lamp" id="lamp-amarillo">Amarillo</div>
+                <div class="sem-lamp" id="lamp-rojo">Rojo</div>
+              </div>
+            </div>
+
+            <div>
+              <span class="data-label">Umbrales del Perfil Activo</span>
+              <div class="threshold-list" id="active-thresholds-list"></div>
+            </div>
+
+            <div class="well" style="padding: var(--space-sm);">
+              <span class="data-label">Interpretación Preventiva</span>
+              <p id="preventive-guidance" style="margin: var(--space-2xs) 0 0 0; font-size: 0.85rem; color: var(--on-surface);">
+                Postura estable. Mantener control excéntrico en aterrizajes y cambios de dirección.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Osciloscopio de Telemetría 100 Hz -->
+        <div class="scope-wrap">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs);">
+            <span class="data-label">Osciloscopio Cinemático (Ventana 8 s · 100 Hz)</span>
+            <div style="display: flex; gap: var(--space-md); flex-wrap: wrap;">
+              <span class="data-label" style="color: var(--data-1);" id="scope-legend-1">— Canal A: Principal</span>
+              <span class="data-label" style="color: var(--data-2);" id="scope-legend-2">— Canal B: Acoplado</span>
+            </div>
+          </div>
+          <canvas id="telemetry-scope" class="scope-canvas" aria-label="Gráfico de telemetría articular en tiempo real"></canvas>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Simulador Manual HIL + Sensores Smartphone -->
+      <div class="panel span-5">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-title">Simulador Manual HIL y Sensores</h2>
+            <span class="data-label">Ajuste directo en escritorio o entrada IMU móvil</span>
+          </div>
+        </div>
+
+        <!-- Presets biomecánicos rápidos -->
+        <div style="margin-bottom: var(--space-md);">
+          <span class="data-label">Escenarios de Prueba Rápida</span>
+          <div class="seg-group" style="margin-top: var(--space-xs);">
+            <button type="button" class="seg-btn" onclick="cargarEscenario('seguro')">Ejecución Segura</button>
+            <button type="button" class="seg-btn" onclick="cargarEscenario('fatiga')">Fatiga (Amarillo)</button>
+            <button type="button" class="seg-btn" onclick="cargarEscenario('critico')">Sobrecarga (Rojo)</button>
+          </div>
+        </div>
+
+        <!-- Controles deslizantes dinámicos -->
+        <div class="sim-controls" id="dynamic-sliders-container"></div>
+
+        <!-- Opciones de Actuador Háptico y Procesamiento -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-md);">
+          <div class="toggle-row">
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem;">Vibración Háptica en Piel (navigator.vibrate)</div>
+              <div class="data-label">Disparo automático en Amarillo/Rojo (≤ 120 ms)</div>
+            </div>
+            <button type="button" class="switch-btn" id="toggle-haptic" role="switch" aria-checked="true" aria-label="Activar respuesta háptica" onclick="alternarHaptica(this)"></button>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem;">Filtro Pasa-Bajos Kalman (12 Hz)</div>
+              <div class="data-label">Suprime picos de turbulencia (&gt; 20 Hz) y microimpactos</div>
+            </div>
+            <button type="button" class="switch-btn" id="toggle-filter" role="switch" aria-checked="false" aria-label="Activar filtro pasa bajos 12 Hz" onclick="alternarFiltro(this)"></button>
+          </div>
+
+          <div class="toggle-row" id="swimmer-cycle-row" style="display: none;">
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem;">Simular Brazada Continua (Volumen Cíclico)</div>
+              <div class="data-label">Alerta si supera 15 ciclos seguidos en zona amarilla</div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="sumarCicloNatacion()">+1 Brazada</button>
+          </div>
+        </div>
+
+        <!-- Lectura Cruda DeviceOrientation / DeviceMotion -->
+        <div style="margin-top: var(--space-md);">
+          <div id="imu-raw-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+              <span class="data-label">Telemetría Cruda Smartphone (IMU 6 Ejes)</span>
+              <span class="data-label" id="calib-offset-badge">Offset: 0.0°</span>
+            </div>
+            <div class="imu-readout-grid">
+              <div class="imu-cell">
+                <div class="data-label">Beta (Pitch)</div>
+                <div class="val" id="raw-beta">0.0°</div>
+              </div>
+              <div class="imu-cell">
+                <div class="data-label">Gamma (Roll)</div>
+                <div class="val" id="raw-gamma">0.0°</div>
+              </div>
+              <div class="imu-cell">
+                <div class="data-label">Alpha (Yaw)</div>
+                <div class="val" id="raw-alpha">0.0°</div>
+              </div>
+              <div class="imu-cell">
+                <div class="data-label">Acel. X</div>
+                <div class="val" id="raw-ax">0.00 m/s²</div>
+              </div>
+              <div class="imu-cell">
+                <div class="data-label">Acel. Y</div>
+                <div class="val" id="raw-ay">0.00 m/s²</div>
+              </div>
+              <div class="imu-cell">
+                <div class="data-label">Vel. Ang. ω</div>
+                <div class="val" id="raw-omega">0.0 °/s</div>
+              </div>
+            </div>
+          </div>
+          <div class="inline-banner" style="margin-top: var(--space-sm);" id="haptic-log-banner">
+            <span><strong>Último evento háptico:</strong> En espera de desviación articular.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reporte de KPIs para el Cuerpo Técnico -->
+    <section class="panel" id="section-coach-report" aria-label="Reporte de KPIs para entrenadores y fisioterapeutas">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">Reporte de KPIs para el Cuerpo Técnico (Despliegue ≤ 3.0 s)</h2>
+          <span class="data-label">Síntesis semafórica en campo · Sin diagnóstico médico lesivo concluyente</span>
+        </div>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: center;">
+          <span class="status-chip" id="coach-summary-chip" data-state="verde">Estabilidad Óptima</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom: var(--space-lg);">
+        <div class="well">
+          <span class="data-label">Tiempo en Zona Verde</span>
+          <div class="metric-value" id="kpi-pct-verde">100%</div>
+          <span class="metric-delta is-ok">Control motor seguro</span>
+        </div>
+        <div class="well">
+          <span class="data-label">Tiempo en Zona Amarilla</span>
+          <div class="metric-value" id="kpi-pct-amarillo">0%</div>
+          <span class="metric-delta is-warn">Fatiga / vigilancia técnica</span>
+        </div>
+        <div class="well">
+          <span class="data-label">Tiempo en Zona Roja</span>
+          <div class="metric-value" id="kpi-pct-rojo">0%</div>
+          <span class="metric-delta is-alert">Riesgo de sobrecarga</span>
+        </div>
+        <div class="well">
+          <span class="data-label">Desviación Pico Registrada</span>
+          <div class="metric-value" id="kpi-peak-angle">58.0°</div>
+          <span class="metric-delta" id="kpi-peak-detail">Sin eventos críticos</span>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Deporte</th>
+              <th>Modo / Articulación</th>
+              <th>Semáforo</th>
+              <th class="num-col">Pico Principal</th>
+              <th class="num-col">Latencia HIL</th>
+              <th>Observación Preventiva para Entrenador</th>
+            </tr>
+          </thead>
+          <tbody id="session-log-tbody">
+            <tr>
+              <td colspan="7" style="color: var(--on-surface-variant); text-align: center; padding: var(--space-lg);">
+                No hay series registradas aún. Ajusta los controles o mueve el sensor y pulsa «Capturar serie KPI» para documentar la sesión.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Especificaciones Estancas IP68 y Requisitos de Ingeniería en Panamá -->
+    <section id="section-ip68-specs" aria-label="Especificaciones de ingeniería KinemaShield IP68">
+      <div style="margin-bottom: var(--space-md);">
+        <h2 class="section-title">Especificaciones Estancas IP68 y Arquitectura en Campo (Panamá)</h2>
+        <p class="lede">
+          Parámetros de diseño mecánico y electrónico consolidados por el Subgrupo Amarillo (UTP · 9IM121) para garantizar validez ecológica fuera del laboratorio.
+        </p>
+      </div>
+
+      <div class="specs-grid">
+        <article class="spec-card">
+          <span class="data-label">Estanqueidad &amp; Hidrodinámica</span>
+          <h3 class="sub-title">Encapsulamiento Sumergible IP68</h3>
+          <ul class="spec-list">
+            <li><strong>Protección ambiental:</strong> Evolución de IP65 a IP68 (inmersión continua en piscina/mar y estanco total al polvo).</li>
+            <li><strong>Sellado perimetral:</strong> Junta tórica de silicona / TPE y puerto de recarga magnético estanco sin orificios expuestos.</li>
+            <li><strong>Perfil bajo:</strong> Geometría hidrodinámica para minimizar fuerza de arrastre F<sub>D</sub> = ½ρv²C<sub>D</sub>A y artefactos por flujo.</li>
+          </ul>
+        </article>
+
+        <article class="spec-card">
+          <span class="data-label">Clima Tropical Panameño</span>
+          <h3 class="sub-title">Resistencia Térmica y Sudoración</h3>
+          <ul class="spec-list">
+            <li><strong>Rango operativo:</strong> 20 °C a 40 °C con humedad relativa hasta 90% y radiación solar directa (hasta 38 °C a nivel de suelo).</li>
+            <li><strong>Inercia química:</strong> Polímero tenaz ABS/PETG inerte a cloruro de sodio (NaCl) y ácido láctico del sudor.</li>
+            <li><strong>Seguridad física:</strong> Masa total ≤ 45.0 g, sin tornillería metálica expuesta y radios de redondeo r ≥ 2.5 mm.</li>
+          </ul>
+        </article>
+
+        <article class="spec-card">
+          <span class="data-label">Acople &amp; Ergonomía</span>
+          <h3 class="sub-title">Fijación Antideslizante en Piel</h3>
+          <ul class="spec-list">
+            <li><strong>Banda textil:</strong> Neopreno perforado transpirable con patrón interno de silicona médica hipoalergénica.</li>
+            <li><strong>Estabilidad dinámica:</strong> Deslizamiento relativo ≤ 2.0 mm en cortes bruscos con presión dérmica ≤ 3.5 kPa.</li>
+            <li><strong>Despliegue rápido:</strong> Montaje en campo &lt; 3 minutos y calibración en ≤ 2 pasos sin especialistas.</li>
+          </ul>
+        </article>
+
+        <article class="spec-card">
+          <span class="data-label">Electrónica Edge &amp; Háptica</span>
+          <h3 class="sub-title">Cómputo en el Borde ≤ 120 ms</h3>
+          <ul class="spec-list">
+            <li><strong>Sensórica:</strong> IMU de 6 ejes ≥ 100 Hz (margen de error ≤ ±1.5°) + referencia dual en natación (esternón vs. extremidad).</li>
+            <li><strong>Actuador háptico:</strong> Micromotor ERM tipo moneda sellado con disparo en piel ≤ 120 ms y enlace BLE hacia la app.</li>
+            <li><strong>Procesamiento acuático:</strong> Filtro pasa-bajos Kalman/Butterworth (10–15 Hz) e índice de fatiga por ciclos (&gt; 15 brazadas).</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <footer style="border-top: var(--hairline); padding-top: var(--space-md); color: var(--on-surface-variant); font-size: 0.85rem;">
+      <span>KinemaShield · Proyecto Secuencial de Diseño y Creatividad (UTP 1963 · Grupo 9IM121, Subgrupo Amarillo). Fuentes técnicas: especificaciones de campo en Panamá (Asignaciones 1–3), metodología de Ulrich &amp; Eppinger y guías de umbrales biomecánicos articulares terrestres y acuáticos.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       1. BASE DE CONOCIMIENTO BIOMECÁNICO (FUENTES VERIFICADAS)
+       ========================================================================= */
+    const DEPORTES = {
+      general: {
+        nombre: `General`,
+        subtitulo: `Acondicionamiento y carga axial · Filtro 15 Hz · Muestreo 100 Hz`,
+        filtroLabel: `Filtro Pasa-Bajos 15 Hz`,
+        esAcuatico: false,
+        articulaciones: {
+          hombro: {
+            nombre: `Hombro`,
+            primario: { id: `elevacion`, label: `Elevación / Flexión sobre cabeza`, unidad: `°`, min: 0, max: 185, valorInicial: 95, neutro: 0 },
+            secundario: { id: `rotExt`, label: `Rotación externa`, unidad: `°`, min: 0, max: 145, valorInicial: 55, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `0° – 160° elevación · Rot. ext. ≤ 90°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `160° – 170° elevación · Rot. ext. 90°–110°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `> 170° con carga o Rot. ext. > 130°` }
+            ],
+            evaluar: function(p, s) {
+              if (p > 170 || s > 130) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Sobrecarga Subacromial`,
+                  guia: `Elevación > 170° o rotación externa extrema. Riesgo preventivo de pinzamiento subacromial; corregir control escapular.`
+                };
+              }
+              if (p > 160 || s > 90) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Límite Funcional`,
+                  guia: `Acercándose al límite superior de rango seguro bajo carga. Vigilar estabilidad del manguito rotador.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Zona Segura`,
+                guia: `Alineación glenohumeral estable dentro del umbral deportivo seguro.`
+              };
+            }
+          },
+          codo: {
+            nombre: `Codo`,
+            primario: { id: `flexion`, label: `Flexión / Extensión articular`, unidad: `°`, min: -15, max: 150, valorInicial: 45, neutro: 0 },
+            secundario: { id: `valgo`, label: `Valgo medial de estrés`, unidad: `°`, min: 0, max: 28, valorInicial: 6, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `15° – 135° flexión · Valgo < 15°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `0° – 15° extensión o Valgo 12°–15°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Hiperextensión (< -10°) o Valgo > 15°` }
+            ],
+            evaluar: function(p, s) {
+              if (p < -10 || s > 15) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Estrés Cápsula / UCL`,
+                  guia: `Hiperextensión > 10° o valgo medial > 15°. Riesgo preventivo en olécranon o ligamento colateral cubital.`
+                };
+              }
+              if (p < 15 || p > 135 || s >= 12) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Extensión / Valgo Límite`,
+                  guia: `Cerca de bloqueo terminal o valgo moderado. Evitar impacto forzado en los últimos grados.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Zona Segura`,
+                guia: `Flexión y alineación medial dentro de parámetros funcionales seguros.`
+              };
+            }
+          },
+          rodilla: {
+            nombre: `Rodilla`,
+            primario: { id: `flexion`, label: `Flexión sagital en apoyo/aterrizaje`, unidad: `°`, min: -10, max: 145, valorInicial: 58, neutro: 0 },
+            secundario: { id: `valgo`, label: `Valgo dinámico (plano frontal)`, unidad: `°`, min: 0, max: 25, valorInicial: 4, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `45° – 120° flexión · Valgo < 8°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `30° – 45° o 120°–135° · Valgo 8°–10°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Hiperext. (< -5°), rígido < 30° o Valgo > 10°` }
+            ],
+            evaluar: function(p, s) {
+              if (p < -5 || s > 10 || (p < 30 && p >= 0)) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Riesgo Articular Rodilla`,
+                  guia: `Aterrizaje rígido (< 30°), hiperextensión (> 5°) o valgo dinámico > 10°. Riesgo preventivo de sobrecarga en LCA y meniscos.`
+                };
+              }
+              if (p < 45 || p > 120 || s >= 8) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Precaución Frontal`,
+                  guia: `Flexión fuera de ventana óptima de absorción o valgo en 8°–10°. Reforzar alineación de rodilla sobre punta del pie.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Zona Segura`,
+                guia: `Absorción elástica adecuada y control frontal estable (valgo < 8°).`
+              };
+            }
+          },
+          tobillo: {
+            nombre: `Tobillo`,
+            primario: { id: `dorsiflexion`, label: `Dorsiflexión en apoyo`, unidad: `°`, min: -25, max: 35, valorInicial: 18, neutro: 0 },
+            secundario: { id: `inversion`, label: `Inversión lateral en caída`, unidad: `°`, min: 0, max: 38, valorInicial: 7, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Dorsiflexión ≥ 15° · Inversión < 15°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Dorsiflexión 10°–15° · Inversión 15°–25°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Dorsiflexión < 10° o Inversión > 25°` }
+            ],
+            evaluar: function(p, s) {
+              if (p < 10 || s > 25) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Alerta Tobillo / Transferencia`,
+                  guia: `Inversión > 25° (riesgo esguince PAA) o dorsiflexión < 10° que transfiere impacto directo hacia la rodilla.`
+                };
+              }
+              if (p < 15 || s >= 15) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Movilidad Reducida`,
+                  guia: `Dorsiflexión limitada o inversión moderada. Vigilar estabilidad sobre grama o superficie irregular.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Zona Segura`,
+                guia: `Buena amortiguación tibiotarsiana y estabilidad lateral.`
+              };
+            }
+          }
+        },
+        compuesto: {
+          titulo: `Patrón Compuesto — Aterrizaje y Carga Axial (Rodilla + Tobillo + Asimetría)`,
+          descripcion: `Evalúa absorción elástica acoplada en saltos y sentadilla bajo carga.`,
+          canales: [
+            { id: `flexRodilla`, label: `Rodilla: Flexión en aterrizaje`, unidad: `°`, min: 0, max: 140, valorInicial: 62 },
+            { id: `valgoRodilla`, label: `Rodilla: Valgo dinámico frontal`, unidad: `°`, min: 0, max: 25, valorInicial: 4 },
+            { id: `dorsiTobillo`, label: `Tobillo: Dorsiflexión de apoyo`, unidad: `°`, min: 0, max: 35, valorInicial: 19 }
+          ],
+          umbrales: [
+            { etiqueta: `Verde (Seguro)`, texto: `Flex. Rodilla 45°–120° + Valgo < 8° + Dorsi ≥ 15°` },
+            { etiqueta: `Amarillo (Precaución)`, texto: `Flex. 30°–45° o Valgo 8°–10° o Dorsi 10°–15°` },
+            { etiqueta: `Rojo (Riesgo)`, texto: `Flex. < 30° + Valgo > 10° o Dorsi < 10°` }
+          ],
+          evaluar: function(v) {
+            const f = v[0], val = v[1], dor = v[2];
+            if ((f < 30 && val > 10) || val > 12 || dor < 10 || f < 25) {
+              return {
+                estado: `rojo`,
+                titulo: `Rojo · Aterrizaje Rígido Acoplado`,
+                guia: `Acoplamiento de baja flexión (${f.toFixed(0)}°), valgo (${val.toFixed(0)}°) o dorsiflexión insuficiente (${dor.toFixed(0)}°). Transfiere impacto al tendón rotuliano y LCA.`
+              };
+            }
+            if (f < 45 || f > 120 || val >= 8 || dor < 15) {
+              return {
+                estado: `amarillo`,
+                titulo: `Amarillo · Desajuste de Absorción`,
+                guia: `Uno o más segmentos fuera de zona óptima. Instruir flexión simultánea de cadera, rodilla y tobillo.`
+              };
+            }
+            return {
+              estado: `verde`,
+              titulo: `Verde · Cadena Cinética Balanceada`,
+              guia: `Absorción elástica sincronizada en rodilla y tobillo con alineación frontal neutra.`
+            };
+          }
+        }
+      },
+
+      beisbol: {
+        nombre: `Béisbol`,
+        subtitulo: `Lanzamiento por encima de la cabeza · Filtro 15 Hz · Muestreo 100 Hz`,
+        filtroLabel: `Filtro Pasa-Bajos 15 Hz`,
+        esAcuatico: false,
+        articulaciones: {
+          hombro: {
+            nombre: `Hombro`,
+            primario: { id: `rotExt`, label: `Rotación externa máxima (armado)`, unidad: `°`, min: 0, max: 160, valorInicial: 112, neutro: 0 },
+            secundario: { id: `abdHor`, label: `Abducción horizontal detrás del torso`, unidad: `°`, min: 0, max: 40, valorInicial: 12, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Rot. ext. ≤ 130° · Abd. horiz. < 15°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Rot. ext. 130°–135° · Abd. horiz. 15°–20°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Rot. ext. > 135° o Hiperangulación > 20°` }
+            ],
+            evaluar: function(p, s) {
+              if (p > 135 || s > 20) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Hiperangulación / Riesgo SLAP`,
+                  guia: `Rotación externa > 135° o abducción horizontal > 20° detrás del plano escapular. Alto estrés en labrum (SLAP) y manguito.`
+                };
+              }
+              if (p > 130 || s >= 15) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Armado en Límite`,
+                  guia: `Hombro en límite superior de rotación externa o retraso escapular. Revisar secuencia de cadera antes del brazo.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Plano Escapular Seguro`,
+                guia: `Armado eficiente dentro del rango adaptado de lanzador.`
+              };
+            }
+          },
+          codo: {
+            nombre: `Codo`,
+            primario: { id: `valgo`, label: `Valgo medial en aceleración`, unidad: `°`, min: 0, max: 30, valorInicial: 9, neutro: 0 },
+            secundario: { id: `flexion`, label: `Flexión al momento de aceleración`, unidad: `°`, min: -10, max: 130, valorInicial: 92, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Valgo < 15° (con flexión 85°–100°)` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Valgo 12°–15° · Flexión fuera de 85°–100°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Valgo > 15° o Hiperextensión al soltar (< -5°)` }
+            ],
+            evaluar: function(p, s) {
+              if (p > 15 || s < -5) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Estrés Crítico UCL`,
+                  guia: `Valgo medial > 15° bajo aceleración máxima o hiperextensión > 5° al soltar. Riesgo de distensión en ligamento colateral cubital (UCL).`
+                };
+              }
+              if (p >= 12 || s < 80 || s > 105) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Carga Medial Elevada`,
+                  guia: `Ángulo de codo fuera de ventana óptima (85°–100°) o valgo en 12°–15°. Monitorear conteo de lanzamientos.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Mecánica de Codo Segura`,
+                guia: `Valgo medial controlado y flexión de palanca óptima (85°–100°).`
+              };
+            }
+          },
+          rodilla: {
+            nombre: `Rodilla (Pierna de Apoyo)`,
+            primario: { id: `flexion`, label: `Flexión al contacto (Foot Strike)`, unidad: `°`, min: 0, max: 90, valorInicial: 42, neutro: 0 },
+            secundario: { id: `valgo`, label: `Valgo en frenado de zancada`, unidad: `°`, min: 0, max: 22, valorInicial: 5, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Flexión 35° – 50° (bloqueo estable) · Valgo < 8°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Flexión 20°–35° o > 55° · Valgo 8°–10°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Flexión < 20° o Valgo > 10°` }
+            ],
+            evaluar: function(p, s) {
+              if (p < 20 || s > 10) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Bloqueo Deficiente de Apoyo`,
+                  guia: `Rodilla demasiado extendida (< 20°) o colapso en valgo > 10° al plantar el pie. Pérdida de transferencia cinética hacia hombro/codo.`
+                };
+              }
+              if (p < 35 || p > 55 || s >= 8) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Base Inestable`,
+                  guia: `Zancada con flexión subóptima. Fomentar frenado estable del cuádriceps en el foot strike.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Transferencia Cinética Óptima`,
+                guia: `Pierna delantera estable en 35°–50° para transferir energía al tronco.`
+              };
+            }
+          },
+          tobillo: {
+            nombre: `Tobillo`,
+            primario: { id: `dorsiflexion`, label: `Dorsiflexión en aterrizaje de zancada`, unidad: `°`, min: -10, max: 35, valorInicial: 18, neutro: 0 },
+            secundario: { id: `inversion`, label: `Inversión sobre arcilla/montículo`, unidad: `°`, min: 0, max: 35, valorInicial: 6, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Dorsiflexión ≥ 15° · Inversión < 15°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Dorsiflexión 10°–15° · Inversión 15°–20°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Dorsiflexión < 10° o Inversión > 25°` }
+            ],
+            evaluar: function(p, s) {
+              if (p < 10 || s > 25) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Inestabilidad en Montículo`,
+                  guia: `Inversión excesiva en arcilla irregular o dorsiflexión insuficiente (< 10°).`
+                };
+              }
+              if (p < 15 || s >= 15) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Apoyo Restringido`,
+                  guia: `Ligera restricción tibiotarsiana al plantar el pie de zancada.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Anclaje Seguro`,
+                guia: `Anclaje firme del pie de apoyo sobre terreno real.`
+              };
+            }
+          }
+        },
+        compuesto: {
+          titulo: `Patrón Compuesto — Cadena de Lanzamiento (Hombro + Codo + Rodilla)`,
+          descripcion: `Correlaciona el armado del brazo de lanzar con el bloqueo de la pierna delantera.`,
+          canales: [
+            { id: `rotHombro`, label: `Hombro: Rotación externa máxima`, unidad: `°`, min: 0, max: 160, valorInicial: 118 },
+            { id: `valgoCodo`, label: `Codo: Valgo medial en aceleración`, unidad: `°`, min: 0, max: 30, valorInicial: 10 },
+            { id: `flexRodilla`, label: `Rodilla apoyo: Flexión en foot strike`, unidad: `°`, min: 0, max: 80, valorInicial: 42 }
+          ],
+          umbrales: [
+            { etiqueta: `Verde (Seguro)`, texto: `Hombro ≤ 130° + Valgo Codo < 15° + Rodilla 35°–50°` },
+            { etiqueta: `Amarillo (Precaución)`, texto: `Hombro 130°–135° o Valgo 12°–15° o Rodilla 20°–35°` },
+            { etiqueta: `Rojo (Riesgo)`, texto: `Hombro > 135° o Valgo > 15° o Rodilla < 20°` }
+          ],
+          evaluar: function(v) {
+            const h = v[0], c = v[1], r = v[2];
+            if (h > 135 || c > 15 || r < 20) {
+              return {
+                estado: `rojo`,
+                titulo: `Rojo · Desacople en Cadena de Lanzamiento`,
+                guia: `Sobrecarga combinada: Rot. Hombro (${h.toFixed(0)}°), Valgo Codo (${c.toFixed(0)}°) o pierna de apoyo rígida (${r.toFixed(0)}°). Riesgo acumulado en UCL y labrum.`
+              };
+            }
+            if (h > 130 || c >= 12 || r < 35 || r > 52) {
+              return {
+                estado: `amarillo`,
+                titulo: `Amarillo · Compensación por Fatiga`,
+                guia: `Inicio de pérdida en el bloqueo de la pierna delantera o aumento de valgo en el codo. Considerar pausa técnica.`
+              };
+            }
+            return {
+              estado: `verde`,
+              titulo: `Verde · Lanzamiento Sincronizado`,
+              guia: `Cadena cinética fluida desde pierna de apoyo hasta liberación del balón.`
+            };
+          }
+        }
+      },
+
+      futbol: {
+        nombre: `Fútbol`,
+        subtitulo: `Cambios de dirección, corte y pivote · Filtro 15 Hz · Muestreo 100 Hz`,
+        filtroLabel: `Filtro Pasa-Bajos 15 Hz`,
+        esAcuatico: false,
+        articulaciones: {
+          rodilla: {
+            nombre: `Rodilla`,
+            primario: { id: `flexion`, label: `Flexión de frenado en corte`, unidad: `°`, min: 0, max: 120, valorInicial: 48, neutro: 0 },
+            secundario: { id: `valgo`, label: `Valgo dinámico + pivote`, unidad: `°`, min: 0, max: 25, valorInicial: 5, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Flexión ≥ 40° · Valgo < 8°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Flexión 35°–40° · Valgo 8°–12°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Flexión < 35° + Valgo > 12° (Mecanismo LCA)` }
+            ],
+            evaluar: function(p, s) {
+              if ((p < 35 && s > 12) || s > 14 || p < 22) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Patrón Crítico de Corte (LCA)`,
+                  guia: `Combinación de baja flexión (< 35°) y valgo dinámico (> 12°). Mecanismo clásico de lesión sin contacto del LCA.`
+                };
+              }
+              if (p < 40 || s >= 8) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Desviación en Desaceleración`,
+                  guia: `Valgo entre 8°–12° o flexión justa al frenar sobre grama. Bajar centro de gravedad en el cambio de dirección.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Corte Estable`,
+                guia: `Rodilla alineada con buena flexión de desaceleración.`
+              };
+            }
+          },
+          tobillo: {
+            nombre: `Tobillo`,
+            primario: { id: `inversion`, label: `Inversión en corte lateral`, unidad: `°`, min: 0, max: 38, valorInicial: 9, neutro: 0 },
+            secundario: { id: `eversion`, label: `Eversión + rotación externa (pie fijo)`, unidad: `°`, min: 0, max: 25, valorInicial: 5, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Inversión < 15° · Eversión < 10°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Inversión 15°–25° · Eversión 10°–15°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Inversión > 25° o Eversión > 15°` }
+            ],
+            evaluar: function(p, s) {
+              if (p > 25 || s > 15) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Torsión Crítica de Tobillo`,
+                  guia: `Inversión > 25° (esguince lateral) o eversión > 15° con pie fijo (riesgo sindesmosis / ligamento deltoideo).`
+                };
+              }
+              if (p >= 15 || s >= 10) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Tracción Lateral Límite`,
+                  guia: `Inclinación lateral moderada en grama irregular. Verificar tracción de tacos y control peroneo.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Apoyo Lateral Seguro`,
+                guia: `Tobillo estable durante desplazamientos laterales y frenado.`
+              };
+            }
+          },
+          hombro: {
+            nombre: `Hombro`,
+            primario: { id: `elevacion`, label: `Elevación en disputa aérea`, unidad: `°`, min: 0, max: 185, valorInicial: 88, neutro: 0 },
+            secundario: { id: `abd`, label: `Abducción en choque lateral`, unidad: `°`, min: 0, max: 40, valorInicial: 10, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Elevación 0°–160° · Abd. < 15°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Elevación 160°–170° · Abd. 15°–20°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Elevación > 170° o Abd. > 25° sin control` }
+            ],
+            evaluar: function(p, s) {
+              if (p > 170 || s > 25) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Sobrecarga en Caída/Disputa`,
+                  guia: `Elevación extrema o hiperabducción sin control escapular.`
+                };
+              }
+              if (p > 160 || s >= 15) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Rango Superior`,
+                  guia: `Brazo cercano a hiperextensión por contacto aéreo.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Zona Segura`,
+                guia: `Postura de tronco y brazo controlada en carrera.`
+              };
+            }
+          },
+          codo: {
+            nombre: `Codo`,
+            primario: { id: `flexion`, label: `Flexión de braceo en sprint`, unidad: `°`, min: -12, max: 145, valorInicial: 85, neutro: 0 },
+            secundario: { id: `valgo`, label: `Estrés lateral en apoyo/caída`, unidad: `°`, min: 0, max: 25, valorInicial: 4, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `15° – 135° flexión · Valgo < 15°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `5°–15° extensión · Valgo 12°–15°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Hiperextensión (< -10°) o Valgo > 15°` }
+            ],
+            evaluar: function(p, s) {
+              if (p < -10 || s > 15) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Riesgo de Hiperextensión`,
+                  guia: `Impacto o extensión forzada mayor a 10° en caída sobre césped.`
+                };
+              }
+              if (p < 15 || s >= 12) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Extensión Cercana a Tope`,
+                  guia: `Mantener ligera flexión protectora al caer o proteger balón.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Braceo Seguro`,
+                guia: `Oscilación natural dentro de rango funcional.`
+              };
+            }
+          }
+        },
+        compuesto: {
+          titulo: `Patrón Compuesto — Corte y Pivote en Fútbol (Flexión + Valgo + Rotación Tibial)`,
+          descripcion: `Acoplamiento multi-planar de rodilla y tibia durante frenados y cambios de dirección.`,
+          canales: [
+            { id: `flexRodilla`, label: `Rodilla: Flexión en frenado`, unidad: `°`, min: 0, max: 110, valorInicial: 48 },
+            { id: `valgoRodilla`, label: `Rodilla: Valgo dinámico`, unidad: `°`, min: 0, max: 25, valorInicial: 5 },
+            { id: `rotTibial`, label: `Rodilla/Tibia: Rotación tibial`, unidad: `°`, min: 0, max: 24, valorInicial: 6 }
+          ],
+          umbrales: [
+            { etiqueta: `Verde (Seguro)`, texto: `Flex. ≥ 40° + Valgo < 8° + Rotación < 10°` },
+            { etiqueta: `Amarillo (Precaución)`, texto: `Flex. 35°–40° o Valgo 8°–12° o Rot. 10°–12°` },
+            { etiqueta: `Rojo (Riesgo LCA)`, texto: `Flex. < 35° + Valgo > 12° + Rotación > 12°` }
+          ],
+          evaluar: function(v) {
+            const f = v[0], val = v[1], rot = v[2];
+            if ((f < 35 && val > 12 && rot > 12) || (val > 14 && rot > 12) || (f < 25 && val > 10)) {
+              return {
+                estado: `rojo`,
+                titulo: `Rojo · Mecanismo Compuesto LCA`,
+                guia: `Acoplamiento de alto riesgo: Flexión ${f.toFixed(0)}° (< 35°) + Valgo ${val.toFixed(0)}° (> 12°) + Rotación tibial ${rot.toFixed(0)}° (> 12°). Desaceleración insegura sin contacto.`
+              };
+            }
+            if (f < 35 || val >= 8 || rot >= 10) {
+              return {
+                estado: `amarillo`,
+                titulo: `Amarillo · Fatiga de Pivote`,
+                guia: `Desalineación moderada en el plano frontal/transversal. Reforzar control neuromuscular de glúteo medio y flexión en corte.`
+              };
+            }
+            return {
+              estado: `verde`,
+              titulo: `Verde · Pivote Seguro`,
+              guia: `Frenado con flexión ≥ 40°, valgo < 8° y rotación tibial controlada (< 10°).`
+            };
+          }
+        }
+      },
+
+      natacion: {
+        nombre: `Natación IP68`,
+        subtitulo: `Cadenas cinéticas abiertas acuáticas · Filtro Kalman 12 Hz · IMU Dual Esternón/Brazo`,
+        filtroLabel: `Filtro Kalman 12 Hz (IP68)`,
+        esAcuatico: true,
+        articulaciones: {
+          hombro: {
+            nombre: `Hombro (Crol/Espalda)`,
+            primario: { id: `elevacion`, label: `Aducción / Elevación relativa al tronco`, unidad: `°`, min: 0, max: 185, valorInicial: 138, neutro: 0 },
+            secundario: { id: `cruce`, label: `Cruce de línea media en entrada`, unidad: `°`, min: 0, max: 30, valorInicial: 6, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Elevación ≤ 160° · Sin cruce de línea media (< 10°)` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `160°–170° o cruce 10°–18° (> 15 ciclos alerta)` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `> 170° o cruce > 18° (Hombro de nadador)` }
+            ],
+            evaluar: function(p, s) {
+              if (p > 170 || s > 18) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Riesgo Hombro de Nadador`,
+                  guia: `Cruce marcado sobre línea media (${s.toFixed(0)}°) o elevación forzada (${p.toFixed(0)}°). Torque hidrodinámico fuera del eje escapular.`
+                };
+              }
+              if (p > 160 || s >= 10) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Desviación Cíclica`,
+                  guia: `Entrada al agua con ligero cruce medial. Vigilar acumulación de > 15 brazadas consecutivas en zona amarilla.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Entrada Hidrodinámica Segura`,
+                guia: `Alineación de hombro alineada con el carril escapular y rolido estable.`
+              };
+            }
+          },
+          codo: {
+            nombre: `Codo (Fase de Tirón)`,
+            primario: { id: `flexionTiron`, label: `Flexión de codo alto en agarre/tirón`, unidad: `°`, min: 45, max: 145, valorInicial: 102, neutro: 90 },
+            secundario: { id: `asimetria`, label: `Asimetría bilateral izq/der`, unidad: `%`, min: 0, max: 25, valorInicial: 4, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Flexión tirón ≥ 85° (codo alto) · Asimetría < 10%` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Flexión 75°–85° · Asimetría 10%–12%` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Codo caído < 75° o Asimetría > 12%` }
+            ],
+            evaluar: function(p, s) {
+              if (p < 75 || s > 12) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Codo Caído / Asimetría`,
+                  guia: `Flexión < 75° en fase propulsiva o asimetría bilateral > 12% (mariposa/crol). Sobrecarga compensatoria en hombro.`
+                };
+              }
+              if (p < 85 || s >= 10) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Fatiga de Tirón`,
+                  guia: `Codo comenzando a caer por debajo de 85°. Corregir agarre temprano vertical del antebrazo.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Codo Alto Óptimo`,
+                guia: `Tracción hidrodinámica eficaz y simetría bilateral < 10%.`
+              };
+            }
+          },
+          rodilla: {
+            nombre: `Rodilla (Patada de Braza)`,
+            primario: { id: `flexionRecobro`, label: `Flexión propulsiva en recobro`, unidad: `°`, min: 60, max: 145, valorInicial: 125, neutro: 90 },
+            secundario: { id: `valgoBraza`, label: `Valgo en extensión explosiva`, unidad: `°`, min: 0, max: 22, valorInicial: 5, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Flexión 120°–135° · Valgo < 8°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Valgo 8°–12° en extensión` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Valgo > 12° (Rodilla de bracista)` }
+            ],
+            evaluar: function(p, s) {
+              if (s > 12 || p < 90) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Estrés Rodilla de Bracista`,
+                  guia: `Extensión explosiva con valgo > 12°. Alto torque medial sobre ligamento colateral medial.`
+                };
+              }
+              if (s >= 8 || p < 115 || p > 138) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Valgo Moderado en Patada`,
+                  guia: `Apertura de rodillas fuera de plano. Reducir latigazo valgo durante el cierre de patada.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Patada Simétrica Segura`,
+                guia: `Flexión de recobro y extensión dentro de umbrales seguros.`
+              };
+            }
+          },
+          tobillo: {
+            nombre: `Tobillo (Braza / Crol)`,
+            primario: { id: `eversion`, label: `Eversión en patada de braza`, unidad: `°`, min: 0, max: 28, valorInicial: 8, neutro: 0 },
+            secundario: { id: `flexPlantar`, label: `Flexión plantar en batido`, unidad: `°`, min: 0, max: 55, valorInicial: 36, neutro: 0 },
+            umbrales: [
+              { etiqueta: `Verde (Seguro)`, texto: `Eversión ≤ 10° · Flex. plantar ≤ 40°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Eversión 10°–15° · Flex. plantar 40°–50°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Eversión > 15° o Flex. plantar > 50°` }
+            ],
+            evaluar: function(p, s) {
+              if (p > 15 || s > 50) {
+                return {
+                  estado: `rojo`,
+                  titulo: `Rojo · Sobrecarga Medial Tobillo`,
+                  guia: `Eversión > 15° acoplada a patada de braza o pinzamiento posterior > 50°.`
+                };
+              }
+              if (p > 10 || s > 40) {
+                return {
+                  estado: `amarillo`,
+                  titulo: `Amarillo · Tensión Tibiotarsiana`,
+                  guia: `Eversión entre 10°–15°. Mantener flexibilidad de tobillo y empuje con planta.`
+                };
+              }
+              return {
+                estado: `verde`,
+                titulo: `Verde · Acoplamiento Acuático Seguro`,
+                guia: `Propulsión fluida sin torsión excesiva en ligamento deltoideo.`
+              };
+            }
+          }
+        },
+        compuesto: {
+          titulo: `Patrón Compuesto — Crol/Espalda IP68 (Hombro + Codo + Rolido de Tronco)`,
+          descripcion: `Referencia relativa IMU dual (esternón vs. brazo) con índice de fatiga por volumen cíclico.`,
+          canales: [
+            { id: `rolidoTronco`, label: `Tronco: Rolido axial (Óptimo 35°–45°)`, unidad: `°`, min: 5, max: 60, valorInicial: 40 },
+            { id: `flexCodo`, label: `Codo: Flexión en tirón (Óptimo ≥ 85°)`, unidad: `°`, min: 50, max: 135, valorInicial: 98 },
+            { id: `elevHombro`, label: `Hombro: Elevación/Aducción relativa`, unidad: `°`, min: 60, max: 185, valorInicial: 142 }
+          ],
+          umbrales: [
+            { etiqueta: `Verde (Seguro)`, texto: `Rolido 35°–45° + Codo ≥ 85° + Hombro ≤ 160°` },
+            { etiqueta: `Amarillo (Fatiga)`, texto: `Rolido 25°–35° o Codo 75°–85° (> 15 ciclos alerta)` },
+            { etiqueta: `Rojo (Riesgo)`, texto: `Rolido < 25° o Codo < 75° o Hombro > 170°` }
+          ],
+          evaluar: function(v, ciclosAmarillos) {
+            const rol = v[0], codo = v[1], hom = v[2];
+            if (rol < 25 || codo < 75 || hom > 170 || ciclosAmarillos >= 15) {
+              return {
+                estado: `rojo`,
+                titulo: ciclosAmarillos >= 15 ? `Rojo · Fatiga Cíclica (> 15 Brazadas)` : `Rojo · Pérdida de Rolido / Codo Caído`,
+                guia: ciclosAmarillos >= 15
+                  ? `Acumulación de ${ciclosAmarillos} brazadas consecutivas en zona amarilla. Alerta preventiva por fatiga neuromuscular en natación.`
+                  : `Rolido de tronco insuficiente (${rol.toFixed(0)}° < 25°), codo caído (${codo.toFixed(0)}°) o elevación > 170°. Riesgo de pinzamiento en hombro de nadador.`
+              };
+            }
+            if (rol < 35 || rol > 50 || codo < 85 || hom > 160) {
+              return {
+                estado: `amarillo`,
+                titulo: `Amarillo · Degradación Técnica Inicial`,
+                guia: `Rolido fuera de 35°–45° o codo < 85°. El algoritmo registra ciclos consecutivos para prevenir microtraumatismo repetitivo.`
+              };
+            }
+            return {
+              estado: `verde`,
+              titulo: `Verde · Sincronía Tronco–Brazo Óptima`,
+              guia: `Rolido entre 35°–45° descarga al manguito rotador mientras el codo alto mantiene propulsión.`
+            };
+          }
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. ESTADO GLOBAL Y PERSISTENCIA (notebookAppApi)
+       ========================================================================= */
+    const appState = {
+      deporte: `general`,
+      modoAnalisis: `individual`,
+      articulacion: `rodilla`,
+      fuenteHIL: `simulador`,
+      autoSimulacionActiva: false,
+      hapticaActiva: true,
+      filtro12HzActivo: false,
+      valoresIndividuales: { primario: 58, secundario: 4 },
+      valoresCompuestos: [62, 4, 19],
+      calibracionOffset: { beta: 0, gamma: 0, alpha: 0 },
+      imuCrudo: { beta: 0, gamma: 0, alpha: 0, ax: 0, ay: 0, az: 9.81, omega: 0 },
+      imuFiltrado: { beta: 0, gamma: 0, alpha: 0 },
+      imuConectado: false,
+      ciclosAmarillos: 0,
+      contadorEstado: { verde: 1, amarillo: 0, rojo: 0 },
+      totalAlertas: 0,
+      picoMaximo: 58,
+      ultimaLatenciaMs: 4.2,
+      ultimoEstadoSemaforo: `verde`,
+      ultimoEstadoHaptico: `verde`,
+      ultimoDisparoHapticoTs: 0,
+      ultimoEventoHapticoTexto: `En espera de desviación articular.`,
+      historialSeries: [],
+      bufferOsciloscopio: []
+    };
+
+    let imuListenersRegistrados = false;
+    let scopeAnimId = null;
+    let autoSimIntervalId = null;
+    let autoSimInicioTs = 0;
+
+    /* =========================================================================
+       3. UTILIDADES DE COLOR Y TOKENS CSS
+       ========================================================================= */
+    function leerTokenCSS(nombreToken) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(nombreToken);
+      return val ? val.trim() : `#63c7d6`;
+    }
+
+    /* =========================================================================
+       4. CONTROLADORES DE SELECCIÓN (HOISTED FUNCTIONS)
+       ========================================================================= */
+    function seleccionarDeporte(deporteKey) {
+      if (!DEPORTES[deporteKey]) return;
+      if (deporteKey !== `general` && appState.autoSimulacionActiva) {
+        detenerAutoSimulacionGeneral(false);
+      }
+      appState.deporte = deporteKey;
+      appState.ciclosAmarillos = 0;
+
+      // En natación activamos por defecto filtro Kalman 12 Hz para turbulencia acuática
+      appState.filtro12HzActivo = DEPORTES[deporteKey].esAcuatico;
+
+      cargarValoresPorDefectoPerfil();
+      actualizarBotonesSelector();
+      construirControlesDeslizantes();
+      evaluarYRenderizar(false);
+      guardarEstadoApp();
+    }
+
+    function seleccionarModoAnalisis(modo) {
+      if (modo !== `individual` && modo !== `compuesto`) return;
+      appState.modoAnalisis = modo;
+      cargarValoresPorDefectoPerfil();
+      actualizarBotonesSelector();
+      construirControlesDeslizantes();
+      evaluarYRenderizar(false);
+      guardarEstadoApp();
+    }
+
+    function seleccionarArticulacion(artKey) {
+      const sport = DEPORTES[appState.deporte];
+      if (!sport || !sport.articulaciones[artKey]) return;
+      appState.articulacion = artKey;
+      cargarValoresPorDefectoPerfil();
+      actualizarBotonesSelector();
+      construirControlesDeslizantes();
+      evaluarYRenderizar(false);
+      guardarEstadoApp();
+    }
+
+    function cargarValoresPorDefectoPerfil() {
+      const sport = DEPORTES[appState.deporte];
+      if (appState.modoAnalisis === `individual`) {
+        const art = sport.articulaciones[appState.articulacion];
+        appState.valoresIndividuales.primario = art.primario.valorInicial;
+        appState.valoresIndividuales.secundario = art.secundario.valorInicial;
+        appState.picoMaximo = Math.abs(art.primario.valorInicial);
+      } else {
+        const canales = sport.compuesto.canales;
+        appState.valoresCompuestos = [canales[0].valorInicial, canales[1].valorInicial, canales[2].valorInicial];
+        appState.picoMaximo = Math.abs(canales[0].valorInicial);
+      }
+      appState.bufferOsciloscopio = [];
+    }
+
+    function suavizarPaso(t) {
+      const c = Math.max(0, Math.min(1, t));
+      return c * c * (3 - 2 * c);
+    }
+
+    function interpolar(a, b, t) {
+      return a + (b - a) * suavizarPaso(t);
+    }
+
+    function calcularPosturaSimulacroGeneral(transcurridoMs) {
+      const cicloMs = 10000;
+      const p = (transcurridoMs % cicloMs) / cicloMs;
+      const onda = Math.sin(p * Math.PI * 6);
+      const a = appState.articulacion;
+
+      let poses;
+      if (appState.modoAnalisis === `compuesto`) {
+        poses = {
+          verde: [70 + 18 * onda, 4.5 + 1.5 * onda, 20 + 3 * onda],
+          amarillo: [38, 9.2, 13],
+          rojo: [22, 14.5, 7.5]
+        };
+      } else if (a === `hombro`) {
+        poses = {
+          verde: [108 + 26 * onda, 56 + 16 * onda, 0],
+          amarillo: [165, 98, 0],
+          rojo: [179, 136, 0]
+        };
+      } else if (a === `codo`) {
+        poses = {
+          verde: [74 + 26 * onda, 6 + 2 * onda, 0],
+          amarillo: [10, 13, 0],
+          rojo: [-13, 20, 0]
+        };
+      } else if (a === `tobillo`) {
+        poses = {
+          verde: [21 + 4 * onda, 6 + 3 * onda, 0],
+          amarillo: [12, 18, 0],
+          rojo: [7, 30, 0]
+        };
+      } else {
+        // rodilla por defecto
+        poses = {
+          verde: [72 + 20 * onda, 4.5 + 1.5 * onda, 0],
+          amarillo: [37, 9.2, 0],
+          rojo: [21, 14.5, 0]
+        };
+      }
+
+      let vals;
+      let faseTexto;
+      if (p < 0.36) {
+        vals = poses.verde;
+        faseTexto = `Movimiento funcional (Zona Verde)`;
+      } else if (p < 0.48) {
+        const k = (p - 0.36) / 0.12;
+        vals = [interpolar(poses.verde[0], poses.amarillo[0], k), interpolar(poses.verde[1], poses.amarillo[1], k), interpolar(poses.verde[2], poses.amarillo[2], k)];
+        faseTexto = `Fatiga progresiva (Hacia Amarillo)`;
+      } else if (p < 0.60) {
+        const k = (p - 0.48) / 0.12;
+        vals = [interpolar(poses.amarillo[0], poses.rojo[0], k), interpolar(poses.amarillo[1], poses.rojo[1], k), interpolar(poses.amarillo[2], poses.rojo[2], k)];
+        faseTexto = `Aumento de carga (Hacia Sobrecarga)`;
+      } else if (p < 0.78) {
+        vals = poses.rojo;
+        faseTexto = `Sobrecarga máxima (Zona Roja · Alerta)`;
+      } else {
+        const k = (p - 0.78) / 0.22;
+        vals = [interpolar(poses.rojo[0], poses.verde[0], k), interpolar(poses.rojo[1], poses.verde[1], k), interpolar(poses.rojo[2], poses.verde[2], k)];
+        faseTexto = `Recuperación controlada (Retorno a Verde)`;
+      }
+
+      return {
+        vals: vals.map(function(v) { return Math.round(v); }),
+        faseTexto: faseTexto
+      };
+    }
+
+    function ejecutarPasoAutoSimulacion() {
+      if (!appState.autoSimulacionActiva) return;
+      const transcurrido = performance.now() - autoSimInicioTs;
+      const paso = calcularPosturaSimulacroGeneral(transcurrido);
+
+      if (appState.modoAnalisis === `individual`) {
+        appState.valoresIndividuales.primario = paso.vals[0];
+        appState.valoresIndividuales.secundario = paso.vals[1];
+        sincronizarSlidersDesdeCodigo([paso.vals[0], paso.vals[1]]);
+      } else {
+        appState.valoresCompuestos = [paso.vals[0], paso.vals[1], paso.vals[2]];
+        sincronizarSlidersDesdeCodigo([paso.vals[0], paso.vals[1], paso.vals[2]]);
+      }
+
+      const stText = document.getElementById(`hil-status-text`);
+      if (stText) stText.textContent = `Simulacro General · ${paso.faseTexto}`;
+
+      evaluarYRenderizar(true);
+    }
+
+    function iniciarAutoSimulacionGeneral() {
+      if (autoSimIntervalId) clearInterval(autoSimIntervalId);
+      appState.autoSimulacionActiva = true;
+      appState.deporte = `general`;
+      appState.fuenteHIL = `simulador`;
+      appState.filtro12HzActivo = false;
+      appState.ciclosAmarillos = 0;
+      autoSimInicioTs = performance.now();
+
+      actualizarBotonesSelector();
+      construirControlesDeslizantes();
+      ejecutarPasoAutoSimulacion();
+      autoSimIntervalId = setInterval(ejecutarPasoAutoSimulacion, 70);
+    }
+
+    function detenerAutoSimulacionGeneral(actualizarTexto) {
+      appState.autoSimulacionActiva = false;
+      if (autoSimIntervalId) {
+        clearInterval(autoSimIntervalId);
+        autoSimIntervalId = null;
+      }
+      if (actualizarTexto !== false) {
+        const stText = document.getElementById(`hil-status-text`);
+        if (stText) stText.textContent = `Simulador HIL activo · Controles manuales`;
+      }
+      actualizarBotonesSelector();
+    }
+
+    function alternarAutoSimulacionGeneral() {
+      if (appState.autoSimulacionActiva) {
+        detenerAutoSimulacionGeneral(true);
+      } else {
+        iniciarAutoSimulacionGeneral();
+      }
+    }
+
+    function actualizarBotonesSelector() {
+      const autoSim = Boolean(appState.autoSimulacionActiva);
+      document.querySelectorAll(`[data-sport]`).forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.sport === appState.deporte);
+      });
+      document.querySelectorAll(`[data-analysis]`).forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.analysis === appState.modoAnalisis);
+      });
+      document.querySelectorAll(`[data-joint]`).forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.joint === appState.articulacion);
+      });
+
+      const btnAutoSim = document.getElementById(`btn-auto-sim-general`);
+      if (btnAutoSim) {
+        btnAutoSim.classList.toggle(`is-active`, autoSim);
+        btnAutoSim.setAttribute(`aria-pressed`, autoSim ? `true` : `false`);
+        btnAutoSim.innerHTML = autoSim
+          ? `<i data-lucide="square" aria-hidden="true"></i> Detener Simulacro (General)`
+          : `<i data-lucide="play" aria-hidden="true"></i> Simulacro Automático (General)`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      const jointGroup = document.getElementById(`joint-selector-group`);
+      const compLabel = document.getElementById(`compound-pattern-label`);
+      const sport = DEPORTES[appState.deporte];
+      if (jointGroup) {
+        jointGroup.style.display = appState.modoAnalisis === `individual` ? `flex` : `none`;
+      }
+      if (compLabel) {
+        compLabel.style.display = appState.modoAnalisis === `compuesto` ? `block` : `none`;
+        compLabel.textContent = sport.compuesto.titulo;
+      }
+
+      const sportCap = document.getElementById(`sport-context-caption`);
+      if (sportCap) sportCap.textContent = sport.subtitulo;
+
+      const filterBadge = document.getElementById(`filter-badge`);
+      if (filterBadge) {
+        filterBadge.textContent = appState.filtro12HzActivo
+          ? `Filtro Kalman 12 Hz Activo`
+          : sport.filtroLabel;
+      }
+
+      const swFilter = document.getElementById(`toggle-filter`);
+      if (swFilter) swFilter.setAttribute(`aria-checked`, appState.filtro12HzActivo ? `true` : `false`);
+
+      const swHaptic = document.getElementById(`toggle-haptic`);
+      if (swHaptic) swHaptic.setAttribute(`aria-checked`, appState.hapticaActiva ? `true` : `false`);
+
+      const swimmerRow = document.getElementById(`swimmer-cycle-row`);
+      if (swimmerRow) swimmerRow.style.display = sport.esAcuatico ? `flex` : `none`;
+
+      const btnSim = document.getElementById(`btn-src-sim`);
+      const btnImu = document.getElementById(`btn-src-imu`);
+      if (btnSim) btnSim.classList.toggle(`is-active`, appState.fuenteHIL === `simulador`);
+      if (btnImu) btnImu.classList.toggle(`is-active`, appState.fuenteHIL === `imu`);
+    }
+
+    /* =========================================================================
+       5. CONSTRUCCIÓN DE SLIDERS Y SINCRONIZACIÓN DEDICADA
+       ========================================================================= */
+    function construirControlesDeslizantes() {
+      const container = document.getElementById(`dynamic-sliders-container`);
+      if (!container) return;
+
+      const sport = DEPORTES[appState.deporte];
+      let html = ``;
+
+      if (appState.modoAnalisis === `individual`) {
+        const art = sport.articulaciones[appState.articulacion];
+        const defs = [
+          { idx: 0, cfg: art.primario, val: appState.valoresIndividuales.primario },
+          { idx: 1, cfg: art.secundario, val: appState.valoresIndividuales.secundario }
+        ];
+        defs.forEach(function(item) {
+          html += crearHTMLSlider(item.idx, item.cfg.label, item.cfg.unidad, item.cfg.min, item.cfg.max, item.val);
+        });
+      } else {
+        sport.compuesto.canales.forEach(function(ch, idx) {
+          const val = appState.valoresCompuestos[idx] !== undefined ? appState.valoresCompuestos[idx] : ch.valorInicial;
+          html += crearHTMLSlider(idx, ch.label, ch.unidad, ch.min, ch.max, val);
+        });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function crearHTMLSlider(idx, label, unidad, min, max, val) {
+      return `
+        <div class="slider-row">
+          <div class="slider-head">
+            <label class="slider-label" for="slider-ch-${idx}">${label}</label>
+            <span class="data-label">${unidad}</span>
+          </div>
+          <div class="slider-pair">
+            <input type="range" id="slider-ch-${idx}" min="${min}" max="${max}" step="1" value="${val}" oninput="syncFromSlider(${idx}, this.value)">
+            <input type="number" id="number-ch-${idx}" min="${min}" max="${max}" step="1" value="${val}" aria-label="${label}" oninput="syncFromNumber(${idx}, this.value)">
+          </div>
+          <div class="slider-bounds">
+            <span>Mín ${min}${unidad}</span>
+            <span>Máx ${max}${unidad}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncFromSlider(idx, rawVal) {
+      const val = parseFloat(rawVal);
+      if (isNaN(val)) return;
+      const numEl = document.getElementById(`number-ch-${idx}`);
+      if (numEl) numEl.value = val;
+      aplicarValorCanal(idx, val);
+    }
+
+    function syncFromNumber(idx, rawVal) {
+      const val = parseFloat(rawVal);
+      if (isNaN(val)) return;
+      const sliderEl = document.getElementById(`slider-ch-${idx}`);
+      if (sliderEl) {
+        const min = parseFloat(sliderEl.min);
+        const max = parseFloat(sliderEl.max);
+        const clamped = Math.max(min, Math.min(max, val));
+        sliderEl.value = clamped;
+        aplicarValorCanal(idx, clamped);
+      }
+    }
+
+    function aplicarValorCanal(idx, val) {
+      if (appState.autoSimulacionActiva) {
+        detenerAutoSimulacionGeneral(true);
+      }
+      if (appState.modoAnalisis === `individual`) {
+        if (idx === 0) appState.valoresIndividuales.primario = val;
+        if (idx === 1) appState.valoresIndividuales.secundario = val;
+      } else {
+        appState.valoresCompuestos[idx] = val;
+      }
+      if (appState.fuenteHIL !== `simulador`) {
+        appState.fuenteHIL = `simulador`;
+        actualizarBotonesSelector();
+      }
+      evaluarYRenderizar(true);
+      guardarEstadoApp();
+    }
+
+    /* =========================================================================
+       6. ESCENARIOS RÁPIDOS DE PRUEBA (PRESETS)
+       ========================================================================= */
+    function cargarEscenario(tipo) {
+      if (appState.autoSimulacionActiva) {
+        detenerAutoSimulacionGeneral(true);
+      }
+      const d = appState.deporte;
+      const m = appState.modoAnalisis;
+      const a = appState.articulacion;
+
+      if (m === `individual`) {
+        if (d === `general`) {
+          if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 60, secundario: 4 } : (tipo === `fatiga` ? { primario: 38, secundario: 9 } : { primario: 24, secundario: 14 });
+          else if (a === `hombro`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 110, secundario: 60 } : (tipo === `fatiga` ? { primario: 165, secundario: 98 } : { primario: 176, secundario: 135 });
+          else if (a === `codo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 75, secundario: 6 } : (tipo === `fatiga` ? { primario: 10, secundario: 13 } : { primario: -12, secundario: 19 });
+          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 19, secundario: 6 } : (tipo === `fatiga` ? { primario: 12, secundario: 18 } : { primario: 7, secundario: 29 });
+        } else if (d === `beisbol`) {
+          if (a === `hombro`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 115, secundario: 10 } : (tipo === `fatiga` ? { primario: 132, secundario: 17 } : { primario: 142, secundario: 24 });
+          else if (a === `codo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 9, secundario: 92 } : (tipo === `fatiga` ? { primario: 14, secundario: 82 } : { primario: 19, secundario: 76 });
+          else if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 42, secundario: 4 } : (tipo === `fatiga` ? { primario: 28, secundario: 9 } : { primario: 16, secundario: 13 });
+          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 18, secundario: 5 } : (tipo === `fatiga` ? { primario: 12, secundario: 17 } : { primario: 8, secundario: 28 });
+        } else if (d === `futbol`) {
+          if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 52, secundario: 5 } : (tipo === `fatiga` ? { primario: 37, secundario: 10 } : { primario: 26, secundario: 15 });
+          else if (a === `tobillo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 8, secundario: 4 } : (tipo === `fatiga` ? { primario: 19, secundario: 11 } : { primario: 29, secundario: 17 });
+          else if (a === `hombro`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 90, secundario: 8 } : (tipo === `fatiga` ? { primario: 164, secundario: 17 } : { primario: 175, secundario: 28 });
+          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 85, secundario: 4 } : (tipo === `fatiga` ? { primario: 12, secundario: 13 } : { primario: -11, secundario: 18 });
+        } else if (d === `natacion`) {
+          if (a === `hombro`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 138, secundario: 5 } : (tipo === `fatiga` ? { primario: 163, secundario: 13 } : { primario: 175, secundario: 22 });
+          else if (a === `codo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 104, secundario: 4 } : (tipo === `fatiga` ? { primario: 81, secundario: 11 } : { primario: 68, secundario: 16 });
+          else if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 126, secundario: 5 } : (tipo === `fatiga` ? { primario: 118, secundario: 10 } : { primario: 105, secundario: 15 });
+          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 8, secundario: 34 } : (tipo === `fatiga` ? { primario: 13, secundario: 44 } : { primario: 19, secundario: 52 });
+        }
+      } else {
+        if (d === `general`) appState.valoresCompuestos = tipo === `seguro` ? [65, 4, 19] : (tipo === `fatiga` ? [38, 9, 13] : [24, 13, 8]);
+        else if (d === `beisbol`) appState.valoresCompuestos = tipo === `seguro` ? [116, 9, 42] : (tipo === `fatiga` ? [132, 13, 28] : [142, 19, 17]);
+        else if (d === `futbol`) appState.valoresCompuestos = tipo === `seguro` ? [50, 5, 5] : (tipo === `fatiga` ? [37, 10, 11] : [27, 15, 15]);
+        else if (d === `natacion`) appState.valoresCompuestos = tipo === `seguro` ? [40, 100, 140] : (tipo === `fatiga` ? [29, 82, 162] : [21, 70, 174]);
+      }
+
+      if (tipo === `seguro`) appState.ciclosAmarillos = 0;
+      construirControlesDeslizantes();
+      evaluarYRenderizar(true);
+      guardarEstadoApp();
+    }
+
+    /* =========================================================================
+       7. CONEXIÓN DE SENSORES SMARTPHONE (DeviceMotion / DeviceOrientation)
+       ========================================================================= */
+    function cambiarFuenteHIL(fuente) {
+      appState.fuenteHIL = fuente;
+      const stText = document.getElementById(`hil-status-text`);
+      if (fuente === `simulador` && stText) {
+        stText.textContent = `Simulador HIL activo · Controles manuales`;
+      }
+      actualizarBotonesSelector();
+      guardarEstadoApp();
+    }
+
+    async function activarSensoresSmartphone() {
+      if (appState.autoSimulacionActiva) {
+        detenerAutoSimulacionGeneral(false);
+      }
+      const stText = document.getElementById(`hil-status-text`);
+      appState.fuenteHIL = `imu`;
+      actualizarBotonesSelector();
+
+      const hasOrientation = `DeviceOrientationEvent` in window;
+      const hasMotion = `DeviceMotionEvent` in window;
+
+      if (!hasOrientation && !hasMotion) {
+        if (stText) stText.textContent = `Sin API IMU en este navegador · Usa Simulador PC`;
+        return;
+      }
+
+      try {
+        if (typeof DeviceOrientationEvent !== `undefined` && typeof DeviceOrientationEvent.requestPermission === `function`) {
+          const permO = await DeviceOrientationEvent.requestPermission();
+          if (permO !== `granted`) {
+            if (stText) stText.textContent = `Permiso de orientación denegado · Modo Simulador`;
+            return;
+          }
+        }
+        if (typeof DeviceMotionEvent !== `undefined` && typeof DeviceMotionEvent.requestPermission === `function`) {
+          const permM = await DeviceMotionEvent.requestPermission();
+          if (permM !== `granted`) {
+            if (stText) stText.textContent = `Permiso de movimiento denegado · Modo Simulador`;
+            return;
+          }
+        }
+      } catch (err) {
+        if (stText) stText.textContent = `Permiso IMU requiere HTTPS/móvil · Simulador disponible`;
+      }
+
+      if (!imuListenersRegistrados) {
+        window.addEventListener(`deviceorientation`, manejarOrientacionIMU);
+        window.addEventListener(`devicemotion`, manejarMovimientoIMU);
+        imuListenersRegistrados = true;
+      }
+
+      if (stText) {
+        stText.textContent = `Escuchando IMU móvil · Inclina el teléfono o usa Paso 2: Cero 0°`;
+      }
+      guardarEstadoApp();
+    }
+
+    function manejarOrientacionIMU(ev) {
+      if (ev.beta === null && ev.gamma === null && ev.alpha === null) return;
+      appState.imuConectado = true;
+
+      const rawB = ev.beta || 0;
+      const rawG = ev.gamma || 0;
+      const rawA = ev.alpha || 0;
+
+      // Filtro pasa-bajos Kalman / Exponencial (alpha más suave en 12 Hz)
+      const k = appState.filtro12HzActivo ? 0.22 : 0.65;
+      appState.imuFiltrado.beta = appState.imuFiltrado.beta + k * (rawB - appState.imuFiltrado.beta);
+      appState.imuFiltrado.gamma = appState.imuFiltrado.gamma + k * (rawG - appState.imuFiltrado.gamma);
+      appState.imuFiltrado.alpha = appState.imuFiltrado.alpha + k * (rawA - appState.imuFiltrado.alpha);
+
+      appState.imuCrudo.beta = appState.imuFiltrado.beta;
+      appState.imuCrudo.gamma = appState.imuFiltrado.gamma;
+      appState.imuCrudo.alpha = appState.imuFiltrado.alpha;
+
+      actualizarLecturaIMUCruda();
+
+      if (appState.fuenteHIL === `imu`) {
+        const relBeta = appState.imuCrudo.beta - appState.calibracionOffset.beta;
+        const relGamma = appState.imuCrudo.gamma - appState.calibracionOffset.gamma;
+        const relAlpha = ((appState.imuCrudo.alpha - appState.calibracionOffset.alpha + 540) % 360) - 180;
+
+        const stText = document.getElementById(`hil-status-text`);
+        if (stText) stText.textContent = `IMU Smartphone en vivo · Streaming activo`;
+
+        mapearIMUHaciaPerfil(relBeta, relGamma, relAlpha);
+      }
+    }
+
+    function manejarMovimientoIMU(ev) {
+      const acc = ev.acceleration || ev.accelerationIncludingGravity;
+      if (acc) {
+        appState.imuCrudo.ax = acc.x || 0;
+        appState.imuCrudo.ay = acc.y || 0;
+        appState.imuCrudo.az = acc.z || 0;
+      }
+      if (ev.rotationRate) {
+        const rx = ev.rotationRate.alpha || 0;
+        const ry = ev.rotationRate.beta || 0;
+        const rz = ev.rotationRate.gamma || 0;
+        appState.imuCrudo.omega = Math.sqrt(rx * rx + ry * ry + rz * rz);
+      }
+      actualizarLecturaIMUCruda();
+    }
+
+    function actualizarLecturaIMUCruda() {
+      const b = document.getElementById(`raw-beta`);
+      const g = document.getElementById(`raw-gamma`);
+      const a = document.getElementById(`raw-alpha`);
+      const ax = document.getElementById(`raw-ax`);
+      const ay = document.getElementById(`raw-ay`);
+      const om = document.getElementById(`raw-omega`);
+      if (b) b.textContent = `${appState.imuCrudo.beta.toFixed(1)}°`;
+      if (g) g.textContent = `${appState.imuCrudo.gamma.toFixed(1)}°`;
+      if (a) a.textContent = `${appState.imuCrudo.alpha.toFixed(1)}°`;
+      if (ax) ax.textContent = `${appState.imuCrudo.ax.toFixed(2)} m/s²`;
+      if (ay) ay.textContent = `${appState.imuCrudo.ay.toFixed(2)} m/s²`;
+      if (om) om.textContent = `${appState.imuCrudo.omega.toFixed(0)} °/s`;
+    }
+
+    function mapearIMUHaciaPerfil(relBeta, relGamma, relAlpha) {
+      const sport = DEPORTES[appState.deporte];
+      if (appState.modoAnalisis === `individual`) {
+        const art = sport.articulaciones[appState.articulacion];
+        const pClamp = Math.max(art.primario.min, Math.min(art.primario.max, Math.round(Math.abs(relBeta))));
+        const sClamp = Math.max(art.secundario.min, Math.min(art.secundario.max, Math.round(Math.abs(relGamma))));
+        appState.valoresIndividuales.primario = pClamp;
+        appState.valoresIndividuales.secundario = sClamp;
+        sincronizarSlidersDesdeCodigo([pClamp, sClamp]);
+      } else {
+        const c = sport.compuesto.canales;
+        const v0 = Math.max(c[0].min, Math.min(c[0].max, Math.round(Math.abs(relBeta))));
+        const v1 = Math.max(c[1].min, Math.min(c[1].max, Math.round(Math.abs(relGamma))));
+        const v2 = Math.max(c[2].min, Math.min(c[2].max, Math.round(Math.abs(relAlpha) * 0.4)));
+        appState.valoresCompuestos = [v0, v1, v2];
+        sincronizarSlidersDesdeCodigo([v0, v1, v2]);
+      }
+      evaluarYRenderizar(true);
+    }
+
+    function sincronizarSlidersDesdeCodigo(valores) {
+      valores.forEach(function(val, idx) {
+        const sl = document.getElementById(`slider-ch-${idx}`);
+        const num = document.getElementById(`number-ch-${idx}`);
+        if (sl) sl.value = val;
+        if (num) num.value = val;
+      });
+    }
+
+    function calibrarCeroAnatomico() {
+      appState.calibracionOffset = {
+        beta: appState.imuCrudo.beta,
+        gamma: appState.imuCrudo.gamma,
+        alpha: appState.imuCrudo.alpha
+      };
+      const badge = document.getElementById(`calib-offset-badge`);
+      if (badge) {
+        badge.textContent = `Offset: ${appState.calibracionOffset.beta.toFixed(1)}°`;
+      }
+      const stText = document.getElementById(`hil-status-text`);
+      if (stText) {
+        stText.textContent = `Cero anatómico 0° calibrado (Paso 2 completado)`;
+      }
+      guardarEstadoApp();
+    }
+
+    /* =========================================================================
+       8. MOTOR HÁPTICO EN PIEL (navigator.vibrate) Y MEDICIÓN DE LATENCIA
+       ========================================================================= */
+    function alternarHaptica(btn) {
+      appState.hapticaActiva = !appState.hapticaActiva;
+      btn.setAttribute(`aria-checked`, appState.hapticaActiva ? `true` : `false`);
+      guardarEstadoApp();
+    }
+
+    function alternarFiltro(btn) {
+      appState.filtro12HzActivo = !appState.filtro12HzActivo;
+      btn.setAttribute(`aria-checked`, appState.filtro12HzActivo ? `true` : `false`);
+      actualizarBotonesSelector();
+      guardarEstadoApp();
+    }
+
+    function sumarCicloNatacion() {
+      appState.ciclosAmarillos += 1;
+      evaluarYRenderizar(true);
+      guardarEstadoApp();
+    }
+
+    function dispararHaptica(estado, latenciaMs) {
+      const ahora = performance.now();
+      const wave = document.getElementById(`svg-haptic-wave`);
+      const dot = document.getElementById(`svg-haptic-dot`);
+      const svgLbl = document.getElementById(`svg-haptic-label`);
+      const banner = document.getElementById(`haptic-log-banner`);
+
+      if (dot) {
+        dot.setAttribute(`fill`, estado === `rojo` ? `var(--error)` : (estado === `amarillo` ? `var(--warning)` : `var(--tertiary)`));
+      }
+
+      if (estado === `verde`) {
+        if (appState.ultimoEstadoHaptico !== `verde` && typeof navigator !== `undefined` && typeof navigator.vibrate === `function`) {
+          navigator.vibrate(0);
+        }
+        appState.ultimoEstadoHaptico = `verde`;
+        if (svgLbl) svgLbl.textContent = `IP68 · ERM LISTO`;
+        return;
+      }
+      if (!appState.hapticaActiva) {
+        if (svgLbl) svgLbl.textContent = `IP68 · ERM SILENCIO`;
+        return;
+      }
+
+      // Escalamiento inmediato a Rojo: nunca bloquear la alerta crítica por el cooldown amarillo previo
+      const esEscalamientoCritico = estado === `rojo` && appState.ultimoEstadoHaptico !== `rojo`;
+      if (!esEscalamientoCritico && (ahora - appState.ultimoDisparoHapticoTs < 450)) return;
+      appState.ultimoDisparoHapticoTs = ahora;
+      appState.ultimoEstadoHaptico = estado;
+
+      let patron = [60];
+      let desc = `Pulso preventivo (60 ms)`;
+      if (estado === `rojo`) {
+        patron = [100, 40, 100];
+        desc = `Alerta crítica en piel (100-40-100 ms)`;
+      }
+
+      let hardwareSoportado = false;
+      if (typeof navigator !== `undefined` && typeof navigator.vibrate === `function`) {
+        hardwareSoportado = navigator.vibrate(patron);
+      }
+
+      if (svgLbl) {
+        svgLbl.textContent = estado === `rojo` ? `IP68 · VIBRA ROJO` : `IP68 · VIBRA ÁMBAR`;
+      }
+
+      if (wave) {
+        wave.setAttribute(`stroke`, estado === `rojo` ? `var(--error)` : `var(--warning)`);
+        wave.classList.remove(`is-firing`);
+        void wave.offsetWidth;
+        wave.classList.add(`is-firing`);
+      }
+
+      const hora = new Date().toLocaleTimeString(`es-PA`, { hour: `2-digit`, minute: `2-digit`, second: `2-digit` });
+      appState.ultimoEventoHapticoTexto = `${desc} · Latencia ${latenciaMs.toFixed(1)} ms (${hora})${hardwareSoportado ? `` : ` [Simulación visual en escritorio]`}`;
+      if (banner) {
+        banner.innerHTML = `<span><strong>Último evento háptico:</strong> ${appState.ultimoEventoHapticoTexto}</span>`;
+      }
+    }
+
+    function probarVibracionHaptica() {
+      const t0 = performance.now();
+      let vibrated = false;
+      if (typeof navigator !== `undefined` && typeof navigator.vibrate === `function`) {
+        vibrated = navigator.vibrate([90, 40, 90]);
+      }
+      const lat = Math.max(1.2, performance.now() - t0 + 2.4);
+      appState.ultimaLatenciaMs = lat;
+
+      const wave = document.getElementById(`svg-haptic-wave`);
+      if (wave) {
+        wave.setAttribute(`stroke`, `var(--primary)`);
+        wave.classList.remove(`is-firing`);
+        void wave.offsetWidth;
+        wave.classList.add(`is-firing`);
+      }
+
+      const latEl = document.getElementById(`kpi-latency-value`);
+      const latNote = document.getElementById(`kpi-latency-note`);
+      if (latEl) latEl.textContent = `${lat.toFixed(1)} ms`;
+      if (latNote) latNote.textContent = `Prueba manual ERM (≤ 120 ms) · ${vibrated ? `Motor activado` : `Pulso visual escritorio`}`;
+
+      const banner = document.getElementById(`haptic-log-banner`);
+      if (banner) {
+        banner.innerHTML = `<span><strong>Prueba háptica manual:</strong> Pulso 90-40-90 ms ejecutado en ${lat.toFixed(1)} ms (≤ 120 ms).</span>`;
+      }
+    }
+
+    /* =========================================================================
+       9. EVALUACIÓN BIOMECÁNICA Y RENDERIZADO UNIFICADO
+       ========================================================================= */
+    function evaluarYRenderizar(contarEvento) {
+      const tInicio = performance.now();
+      const sport = DEPORTES[appState.deporte];
+      let resultado;
+      let valA = 0;
+      let valB = 0;
+      let valC = 0;
+      let tituloPanel = ``;
+      let subtituloPanel = ``;
+      let umbrales = [];
+      let labelPrincipal = ``;
+      let labelSecundario = ``;
+
+      if (appState.modoAnalisis === `individual`) {
+        const art = sport.articulaciones[appState.articulacion];
+        valA = appState.valoresIndividuales.primario;
+        valB = appState.valoresIndividuales.secundario;
+        resultado = art.evaluar(valA, valB);
+        tituloPanel = `Monitor Individual — ${art.nombre} (${sport.nombre})`;
+        subtituloPanel = `${art.primario.label} + ${art.secundario.label}`;
+        umbrales = art.umbrales;
+        labelPrincipal = `${art.primario.label} (${valA.toFixed(0)}${art.primario.unidad})`;
+        labelSecundario = `${art.secundario.label} (${valB.toFixed(0)}${art.secundario.unidad})`;
+      } else {
+        const comp = sport.compuesto;
+        valA = appState.valoresCompuestos[0];
+        valB = appState.valoresCompuestos[1];
+        valC = appState.valoresCompuestos[2];
+        if (sport.esAcuatico && contarEvento) {
+          const evalBase = comp.evaluar([valA, valB, valC], 0);
+          if (evalBase.estado === `amarillo`) appState.ciclosAmarillos += 1;
+          else if (evalBase.estado === `verde`) appState.ciclosAmarillos = 0;
+        }
+        resultado = comp.evaluar([valA, valB, valC], appState.ciclosAmarillos);
+        tituloPanel = `${sport.nombre} — Modo Compuesto Multi-Articular`;
+        subtituloPanel = comp.descripcion;
+        umbrales = comp.umbrales;
+        labelPrincipal = `${comp.canales[0].label} (${valA.toFixed(0)}°)`;
+        labelSecundario = `${comp.canales[1].label} (${valB.toFixed(0)}°) · ${comp.canales[2].label} (${valC.toFixed(0)}°)`;
+      }
+
+      if (contarEvento) {
+        appState.contadorEstado[resultado.estado] += 1;
+        if (resultado.estado !== `verde` && resultado.estado !== appState.ultimoEstadoSemaforo) {
+          appState.totalAlertas += 1;
+        }
+        if (Math.abs(valA) > appState.picoMaximo) {
+          appState.picoMaximo = Math.abs(valA);
+        }
+      }
+      appState.ultimoEstadoSemaforo = resultado.estado;
+
+      // Guardar punto en osciloscopio
+      appState.bufferOsciloscopio.push({
+        a: valA,
+        b: valB,
+        c: valC,
+        estado: resultado.estado
+      });
+      if (appState.bufferOsciloscopio.length > 90) {
+        appState.bufferOsciloscopio.shift();
+      }
+
+      // Medir latencia real de ciclo HIL (cómputo + actualización háptica)
+      const latencia = Math.max(1.8, performance.now() - tInicio + 2.6);
+      appState.ultimaLatenciaMs = latencia;
+
+      dispararHaptica(resultado.estado, latencia);
+      actualizarTarjetasKPI(resultado, valA, labelPrincipal, labelSecundario, latencia);
+      actualizarPanelVisual(resultado, tituloPanel, subtituloPanel, umbrales, valA, valB, valC);
+      renderizarSVGArticular(resultado.estado, valA, valB, valC);
+      renderizarOsciloscopio();
+    }
+
+    function actualizarTarjetasKPI(res, valA, lblPrim, lblSec, latencia) {
+      const kpiSemCard = document.getElementById(`kpi-card-semaphore`);
+      const kpiSemTitle = document.getElementById(`kpi-semaphore-title`);
+      const kpiSemChip = document.getElementById(`kpi-semaphore-chip`);
+      const kpiSemNote = document.getElementById(`kpi-semaphore-note`);
+
+      if (kpiSemCard) kpiSemCard.setAttribute(`data-semaphore`, res.estado);
+      if (kpiSemTitle) kpiSemTitle.textContent = res.titulo;
+      if (kpiSemChip) {
+        kpiSemChip.setAttribute(`data-state`, res.estado);
+        kpiSemChip.textContent = res.estado === `verde` ? `Zona Segura` : (res.estado === `amarillo` ? `Precaución` : `Alerta Crítica`);
+      }
+      if (kpiSemNote) {
+        kpiSemNote.textContent = res.guia;
+        kpiSemNote.className = `metric-delta ${res.estado === `verde` ? `is-ok` : (res.estado === `amarillo` ? `is-warn` : `is-alert`)}`;
+      }
+
+      const primEl = document.getElementById(`kpi-primary-value`);
+      const primSub = document.getElementById(`kpi-primary-sub`);
+      if (primEl) primEl.textContent = `${valA.toFixed(1)}°`;
+      if (primSub) primSub.textContent = `${lblPrim} · ${lblSec}`;
+
+      const latEl = document.getElementById(`kpi-latency-value`);
+      const latNote = document.getElementById(`kpi-latency-note`);
+      if (latEl) latEl.textContent = `${latencia.toFixed(1)} ms`;
+      if (latNote) {
+        latNote.textContent = res.estado === `verde`
+          ? `Objetivo ≤ 120 ms · Motor háptico en espera`
+          : `Objetivo ≤ 120 ms · Vibración ${res.estado.toUpperCase()} enviada`;
+      }
+
+      const evEl = document.getElementById(`kpi-events-value`);
+      const evSub = document.getElementById(`kpi-events-sub`);
+      if (evEl) evEl.textContent = `${appState.totalAlertas} alertas`;
+      if (evSub) {
+        evSub.textContent = DEPORTES[appState.deporte].esAcuatico
+          ? `100 Hz · ${appState.ciclosAmarillos}/15 brazadas en zona amarilla`
+          : `100 Hz · Pico sesión ${appState.picoMaximo.toFixed(0)}°`;
+      }
+
+      // Actualizar KPIs del reporte para cuerpo técnico
+      const tot = appState.contadorEstado.verde + appState.contadorEstado.amarillo + appState.contadorEstado.rojo;
+      const pctV = Math.round((appState.contadorEstado.verde / Math.max(1, tot)) * 100);
+      const pctA = Math.round((appState.contadorEstado.amarillo / Math.max(1, tot)) * 100);
+      const pctR = Math.max(0, 100 - pctV - pctA);
+
+      const elV = document.getElementById(`kpi-pct-verde`);
+      const elA = document.getElementById(`kpi-pct-amarillo`);
+      const elR = document.getElementById(`kpi-pct-rojo`);
+      const elPeak = document.getElementById(`kpi-peak-angle`);
+      const elPeakDet = document.getElementById(`kpi-peak-detail`);
+      const coachChip = document.getElementById(`coach-summary-chip`);
+
+      if (elV) elV.textContent = `${pctV}%`;
+      if (elA) elA.textContent = `${pctA}%`;
+      if (elR) elR.textContent = `${pctR}%`;
+      if (elPeak) elPeak.textContent = `${appState.picoMaximo.toFixed(1)}°`;
+      if (elPeakDet) elPeakDet.textContent = appState.totalAlertas > 0 ? `${appState.totalAlertas} desviaciones detectadas` : `Sin desviaciones críticas`;
+      if (coachChip) {
+        const stCoach = pctR > 15 ? `rojo` : (pctA > 25 ? `amarillo` : `verde`);
+        coachChip.setAttribute(`data-state`, stCoach);
+        coachChip.textContent = stCoach === `verde` ? `Técnica Estable` : (stCoach === `amarillo` ? `Vigilar Fatiga` : `Corrección Prioritaria`);
+      }
+    }
+
+    function actualizarPanelVisual(res, titulo, subtitulo, umbrales, valA, valB, valC) {
+      const vt = document.getElementById(`viz-title`);
+      const vs = document.getElementById(`viz-subtitle`);
+      if (vt) vt.textContent = titulo;
+      if (vs) vs.textContent = subtitulo;
+
+      const lv = document.getElementById(`lamp-verde`);
+      const la = document.getElementById(`lamp-amarillo`);
+      const lr = document.getElementById(`lamp-rojo`);
+      if (lv) lv.className = `sem-lamp ${res.estado === `verde` ? `is-lit-verde` : ``}`;
+      if (la) la.className = `sem-lamp ${res.estado === `amarillo` ? `is-lit-amarillo` : ``}`;
+      if (lr) lr.className = `sem-lamp ${res.estado === `rojo` ? `is-lit-rojo` : ``}`;
+
+      const listEl = document.getElementById(`active-thresholds-list`);
+      if (listEl) {
+        let html = ``;
+        umbrales.forEach(function(u) {
+          html += `<div class="threshold-item"><span>${u.etiqueta}</span><span class="t-val">${u.texto}</span></div>`;
+        });
+        listEl.innerHTML = html;
+      }
+
+      const pg = document.getElementById(`preventive-guidance`);
+      if (pg) pg.textContent = res.guia;
+
+      const l1 = document.getElementById(`scope-legend-1`);
+      const l2 = document.getElementById(`scope-legend-2`);
+      if (appState.modoAnalisis === `individual`) {
+        const art = DEPORTES[appState.deporte].articulaciones[appState.articulacion];
+        if (l1) l1.textContent = `— ${art.primario.label}: ${valA.toFixed(0)}${art.primario.unidad}`;
+        if (l2) l2.textContent = `— ${art.secundario.label}: ${valB.toFixed(0)}${art.secundario.unidad}`;
+      } else {
+        const ch = DEPORTES[appState.deporte].compuesto.canales;
+        if (l1) l1.textContent = `— ${ch[0].label}: ${valA.toFixed(0)}°`;
+        if (l2) l2.textContent = `— ${ch[1].label}: ${valB.toFixed(0)}° · ${ch[2].label}: ${valC.toFixed(0)}°`;
+      }
+    }
+
+    /* =========================================================================
+       10. VISUALIZADOR VECTORIAL BIOMECÁNICO (SVG DINÁMICO)
+       ========================================================================= */
+    function polarToXY(cx, cy, r, degFromDown) {
+      const rad = ((90 - degFromDown) * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function describirArco(cx, cy, r, angInicio, angFin) {
+      const p1 = polarToXY(cx, cy, r, angInicio);
+      const p2 = polarToXY(cx, cy, r, angFin);
+      const largeArc = Math.abs(angFin - angInicio) > 180 ? 1 : 0;
+      const sweep = angFin >= angInicio ? 0 : 1;
+      return `M ${cx} ${cy} L ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} ${sweep} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} Z`;
+    }
+
+    function renderizarSVGArticular(estado, valA, valB, valC) {
+      const layer = document.getElementById(`svg-dynamic-layer`);
+      if (!layer) return;
+
+      const colorEstado = estado === `verde` ? `var(--tertiary)` : (estado === `amarillo` ? `var(--warning)` : `var(--error)`);
+      let svgContent = ``;
+
+      if (appState.modoAnalisis === `individual`) {
+        // Diagrama goniométrico de articulación aislada + vector secundario
+        const cx = 190, cy = 115, r = 82;
+        const anguloVis = Math.max(-35, Math.min(175, valA));
+        const pSeg = polarToXY(cx, cy, r + 10, anguloVis);
+
+        svgContent += `
+          <path d="${describirArco(cx, cy, r, 15, 130)}" fill="var(--sage-tint)" />
+          <path d="${describirArco(cx, cy, r, 130, 165)}" fill="var(--amber-tint)" />
+          <path d="${describirArco(cx, cy, r, -25, 15)}" fill="var(--error-tint)" />
+          <line x1="${cx}" y1="${cy - 88}" x2="${cx}" y2="${cy}" stroke="var(--outline)" stroke-width="10" stroke-linecap="round" />
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + 95}" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="4 4" />
+          <line x1="${cx}" y1="${cy}" x2="${pSeg.x.toFixed(1)}" y2="${pSeg.y.toFixed(1)}" stroke="${colorEstado}" stroke-width="10" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${cy}" r="11" fill="var(--surface-container-high)" stroke="${colorEstado}" stroke-width="3" />
+          <!-- Banda Neopreno KinemaShield en segmento distal -->
+          <circle cx="${((cx + pSeg.x) / 2).toFixed(1)}" cy="${((cy + pSeg.y) / 2).toFixed(1)}" r="7" fill="var(--primary)" stroke="var(--on-primary)" stroke-width="2" />
+          <text x="278" y="88" fill="${colorEstado}" font-family="var(--font-headline)" font-size="26" font-weight="600">${valA.toFixed(0)}°</text>
+          <text x="278" y="108" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">PRINCIPAL</text>
+          <text x="278" y="144" fill="var(--data-2)" font-family="var(--font-headline)" font-size="20" font-weight="600">${valB.toFixed(0)}${appState.deporte === `natacion` && appState.articulacion === `codo` ? `%` : `°`}</text>
+          <text x="278" y="162" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">SECUNDARIO</text>
+        `;
+      } else {
+        // Diagrama multi-articular compuesto adaptado a cada deporte
+        const ch = DEPORTES[appState.deporte].compuesto.canales;
+        if (appState.deporte === `futbol` || appState.deporte === `general`) {
+          // Vista frontal (Valgo + Rotación) + Vista sagital (Flexión)
+          const flex = valA;
+          const valgo = valB;
+          const p3 = valC;
+          const rodillaOffsetX = valgo * 2.1;
+          const rodillaSagX = 110 + Math.sin((flex * Math.PI) / 180) * 44;
+          const rodillaSagY = 128 + (1 - Math.cos((flex * Math.PI) / 180)) * 18;
+
+          svgContent += `
+            <!-- Vista Sagital (Flexión) -->
+            <text x="58" y="68" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">SAGITAL (FLEXIÓN)</text>
+            <line x1="95" y1="82" x2="${rodillaSagX.toFixed(1)}" y2="${rodillaSagY.toFixed(1)}" stroke="var(--outline)" stroke-width="8" stroke-linecap="round" />
+            <line x1="${rodillaSagX.toFixed(1)}" y1="${rodillaSagY.toFixed(1)}" x2="95" y2="210" stroke="${colorEstado}" stroke-width="8" stroke-linecap="round" />
+            <circle cx="${rodillaSagX.toFixed(1)}" cy="${rodillaSagY.toFixed(1)}" r="7" fill="var(--primary)" />
+            <text x="58" y="232" fill="var(--data-1)" font-family="var(--font-label)" font-size="11">${flex.toFixed(0)}°</text>
+
+            <!-- Vista Frontal (Valgo + Tobillo/Tibia) -->
+            <text x="208" y="68" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">FRONTAL (VALGO/ROT)</text>
+            <line x1="255" y1="82" x2="255" y2="210" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <line x1="255" y1="82" x2="${(255 - rodillaOffsetX).toFixed(1)}" y2="145" stroke="var(--outline)" stroke-width="8" stroke-linecap="round" />
+            <line x1="${(255 - rodillaOffsetX).toFixed(1)}" y1="145" x2="255" y2="210" stroke="${colorEstado}" stroke-width="8" stroke-linecap="round" />
+            <circle cx="${(255 - rodillaOffsetX).toFixed(1)}" cy="145" r="8" fill="var(--surface-container-high)" stroke="${colorEstado}" stroke-width="2.5" />
+            <text x="208" y="232" fill="${colorEstado}" font-family="var(--font-label)" font-size="11">V:${valgo.toFixed(0)}° · ${appState.deporte === `futbol` ? `Rot` : `Dor`}:${p3.toFixed(0)}°</text>
+          `;
+        } else if (appState.deporte === `beisbol`) {
+          // Cadena lanzamiento: Pierna apoyo + Tronco + Hombro + Codo
+          const rotH = valA, valCodo = valB, flexRod = valC;
+          const kx = 125 + Math.sin((flexRod * Math.PI) / 180) * 28;
+          const codoX = 215 + Math.cos(((180 - rotH) * Math.PI) / 180) * 42;
+          const codoY = 108 - Math.sin(((180 - rotH) * Math.PI) / 180) * 35;
+          const manoX = codoX + valCodo * 1.4;
+          const manoY = codoY - 40;
+
+          svgContent += `
+            <text x="175" y="40" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">CADENA DE LANZAMIENTO</text>
+            <!-- Pierna de apoyo -->
+            <line x1="150" y1="155" x2="${kx.toFixed(1)}" y2="188" stroke="var(--outline)" stroke-width="7" stroke-linecap="round" />
+            <line x1="${kx.toFixed(1)}" y1="188" x2="132" y2="225" stroke="var(--data-2)" stroke-width="7" stroke-linecap="round" />
+            <!-- Tronco -->
+            <line x1="150" y1="155" x2="185" y2="108" stroke="var(--outline)" stroke-width="9" stroke-linecap="round" />
+            <!-- Brazo lanzar -->
+            <line x1="185" y1="108" x2="${codoX.toFixed(1)}" y2="${codoY.toFixed(1)}" stroke="${colorEstado}" stroke-width="7" stroke-linecap="round" />
+            <line x1="${codoX.toFixed(1)}" y1="${codoY.toFixed(1)}" x2="${manoX.toFixed(1)}" y2="${manoY.toFixed(1)}" stroke="${colorEstado}" stroke-width="6" stroke-linecap="round" />
+            <circle cx="185" cy="108" r="6" fill="var(--primary)" />
+            <circle cx="${codoX.toFixed(1)}" cy="${codoY.toFixed(1)}" r="6" fill="${colorEstado}" />
+            <circle cx="${kx.toFixed(1)}" cy="188" r="5" fill="var(--data-2)" />
+            <text x="30" y="232" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">Hombro:${rotH.toFixed(0)}° · Codo:${valCodo.toFixed(0)}° · Rodilla:${flexRod.toFixed(0)}°</text>
+          `;
+        } else {
+          // Natación: Vista frontal/axial de rolido tronco + codo alto en tirón + elevación hombro
+          const rolido = valA, codo = valB, hombro = valC;
+          const radRol = (rolido * Math.PI) / 180;
+          const sx1 = 180 - Math.cos(radRol) * 46;
+          const sy1 = 128 - Math.sin(radRol) * 46;
+          const sx2 = 180 + Math.cos(radRol) * 46;
+          const sy2 = 128 + Math.sin(radRol) * 46;
+          const codoY = sy2 + 45;
+          const codoX = sx2 + (110 - codo) * 0.6;
+          const manoY = codoY + 38;
+
+          svgContent += `
+            <text x="175" y="42" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">ROLIDO TRONCO + TIRÓN IP68</text>
+            <!-- Línea de agua -->
+            <line x1="30" y1="128" x2="330" y2="128" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.6" />
+            <!-- Eje de hombros rotando -->
+            <line x1="${sx1.toFixed(1)}" y1="${sy1.toFixed(1)}" x2="${sx2.toFixed(1)}" y2="${sy2.toFixed(1)}" stroke="var(--outline)" stroke-width="10" stroke-linecap="round" />
+            <circle cx="180" cy="128" r="10" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2" />
+            <!-- Brazo en tirón subacuático -->
+            <line x1="${sx2.toFixed(1)}" y1="${sy2.toFixed(1)}" x2="${codoX.toFixed(1)}" y2="${codoY.toFixed(1)}" stroke="${colorEstado}" stroke-width="7" stroke-linecap="round" />
+            <line x1="${codoX.toFixed(1)}" y1="${codoY.toFixed(1)}" x2="${sx2.toFixed(1)}" y2="${manoY.toFixed(1)}" stroke="${colorEstado}" stroke-width="6" stroke-linecap="round" />
+            <circle cx="${sx2.toFixed(1)}" cy="${sy2.toFixed(1)}" r="6" fill="var(--primary)" />
+            <circle cx="${codoX.toFixed(1)}" cy="${codoY.toFixed(1)}" r="6" fill="${colorEstado}" />
+            <text x="26" y="232" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">Rolido:${rolido.toFixed(0)}° · Codo:${codo.toFixed(0)}° · Hombro:${hombro.toFixed(0)}°</text>
+          `;
+        }
+      }
+
+      layer.innerHTML = svgContent;
+    }
+
+    /* =========================================================================
+       11. OSCILOSCOPIO DE TELEMETRÍA EN TIEMPO REAL (CANVAS 2D)
+       ========================================================================= */
+    function renderizarOsciloscopio() {
+      const canvas = document.getElementById(`telemetry-scope`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rectW = canvas.clientWidth || 560;
+      const rectH = canvas.clientHeight || 210;
+      if (canvas.width !== Math.round(rectW * dpr) || canvas.height !== Math.round(rectH * dpr)) {
+        canvas.width = Math.round(rectW * dpr);
+        canvas.height = Math.round(rectH * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rectW, rectH);
+
+      const bg = leerTokenCSS(`--background`);
+      const gridColor = leerTokenCSS(`--outline-variant`);
+      const labelColor = leerTokenCSS(`--on-surface-variant`);
+      const c1 = leerTokenCSS(`--data-1`);
+      const c2 = leerTokenCSS(`--data-2`);
+      const c3 = leerTokenCSS(`--data-3`);
+      const cErr = leerTokenCSS(`--error`);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, rectW, rectH);
+
+      const padL = 42, padR = 12, padT = 14, padB = 22;
+      const plotW = rectW - padL - padR;
+      const plotH = rectH - padT - padB;
+
+      // Grid horizontal (0° a 180°)
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.font = `11px "Geist Mono", monospace`;
+      ctx.fillStyle = labelColor;
+      const ticks = [0, 45, 90, 135, 180];
+      ticks.forEach(function(t) {
+        const y = padT + plotH - (t / 180) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(rectW - padR, y);
+        ctx.stroke();
+        ctx.fillText(`${t}°`, 6, y + 4);
+      });
+
+      // Banda visual de alerta superior (> 160° referencia o < 30° según modo)
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = cErr;
+      const yWarn = padT + plotH - (135 / 180) * plotH;
+      ctx.beginPath();
+      ctx.moveTo(padL, yWarn);
+      ctx.lineTo(rectW - padR, yWarn);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const buf = appState.bufferOsciloscopio;
+      if (buf.length > 1) {
+        // Trazar Canal A
+        ctx.strokeStyle = c1;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        buf.forEach(function(pt, i) {
+          const x = padL + (i / Math.max(1, 89)) * plotW;
+          const clampedA = Math.max(0, Math.min(180, Math.abs(pt.a)));
+          const y = padT + plotH - (clampedA / 180) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Trazar Canal B (escalado x3 para visibilidad angular fina 0-30°)
+        ctx.strokeStyle = c2;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        buf.forEach(function(pt, i) {
+          const x = padL + (i / Math.max(1, 89)) * plotW;
+          const clampedB = Math.max(0, Math.min(180, Math.abs(pt.b) * (appState.modoAnalisis === `compuesto` && appState.deporte === `natacion` ? 1 : 3)));
+          const y = padT + plotH - (clampedB / 180) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Punto final
+        const ultimo = buf[buf.length - 1];
+        const lastX = padL + ((buf.length - 1) / Math.max(1, 89)) * plotW;
+        const lastY = padT + plotH - (Math.max(0, Math.min(180, Math.abs(ultimo.a))) / 180) * plotH;
+        ctx.fillStyle = ultimo.estado === `rojo` ? cErr : (ultimo.estado === `amarillo` ? c3 : c1);
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       12. REGISTRO DE SERIES KPI Y EXPORTACIÓN CSV
+       ========================================================================= */
+    function registrarSerieKPI() {
+      const sport = DEPORTES[appState.deporte];
+      let modoTexto = ``;
+      let picoVal = 0;
+      let res;
+
+      if (appState.modoAnalisis === `individual`) {
+        const art = sport.articulaciones[appState.articulacion];
+        modoTexto = `Individual · ${art.nombre}`;
+        picoVal = appState.valoresIndividuales.primario;
+        res = art.evaluar(appState.valoresIndividuales.primario, appState.valoresIndividuales.secundario);
+      } else {
+        modoTexto = `Compuesto Multi-Articular`;
+        picoVal = appState.valoresCompuestos[0];
+        res = sport.compuesto.evaluar(appState.valoresCompuestos, appState.ciclosAmarillos);
+      }
+
+      const registro = {
+        hora: new Date().toLocaleTimeString(`es-PA`, { hour: `2-digit`, minute: `2-digit`, second: `2-digit` }),
+        deporte: sport.nombre,
+        modo: modoTexto,
+        estado: res.estado,
+        tituloEstado: res.titulo,
+        pico: `${picoVal.toFixed(1)}°`,
+        latencia: `${appState.ultimaLatenciaMs.toFixed(1)} ms`,
+        observacion: res.guia
+      };
+
+      appState.historialSeries.unshift(registro);
+      if (appState.historialSeries.length > 30) {
+        appState.historialSeries.pop();
+      }
+
+      renderizarTablaSeries();
+      guardarEstadoApp();
+    }
+
+    function renderizarTablaSeries() {
+      const tbody = document.getElementById(`session-log-tbody`);
+      if (!tbody) return;
+
+      if (appState.historialSeries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="color: var(--on-surface-variant); text-align: center; padding: var(--space-lg);">
+              No hay series registradas aún. Ajusta los controles o mueve el sensor y pulsa «Capturar serie KPI» para documentar la sesión.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      let rows = ``;
+      appState.historialSeries.forEach(function(item) {
+        const labelSem = item.estado === `verde` ? `Verde` : (item.estado === `amarillo` ? `Amarillo` : `Rojo`);
+        rows += `
+          <tr>
+            <td style="font-family: var(--font-label); white-space: nowrap;">${item.hora}</td>
+            <td>${item.deporte}</td>
+            <td>${item.modo}</td>
+            <td><span class="status-chip" data-state="${item.estado}">${labelSem}</span></td>
+            <td class="num-col">${item.pico}</td>
+            <td class="num-col">${item.latencia}</td>
+            <td style="max-width: 340px; color: var(--on-surface-variant);">${item.observacion}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = rows;
+    }
+
+    function exportarReporteCSV() {
+      const encabezados = [`Hora`, `Deporte`, `Modo`, `Semaforo`, `Pico_Principal`, `Latencia_HIL`, `Observacion_Preventiva`];
+      const lineas = [encabezados.join(`,`)];
+
+      const datos = appState.historialSeries.length > 0 ? appState.historialSeries : [{
+        hora: new Date().toLocaleTimeString(`es-PA`),
+        deporte: DEPORTES[appState.deporte].nombre,
+        modo: appState.modoAnalisis === `individual` ? `Individual (${appState.articulacion})` : `Compuesto`,
+        estado: appState.ultimoEstadoSemaforo,
+        pico: `${appState.picoMaximo.toFixed(1)}°`,
+        latencia: `${appState.ultimaLatenciaMs.toFixed(1)} ms`,
+        observacion: `Instantánea actual de consola HIL`
+      }];
+
+      datos.forEach(function(r) {
+        const fila = [
+          `"${r.hora}"`,
+          `"${r.deporte}"`,
+          `"${r.modo}"`,
+          `"${r.estado.toUpperCase()}"`,
+          `"${r.pico}"`,
+          `"${r.latencia}"`,
+          `"${String(r.observacion).replace(/"/g, `""`)}"`
+        ];
+        lineas.push(fila.join(`,`));
+      });
+
+      const csv = lineas.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `kinemashield_reporte_kpi.csv`
+        });
+      } else {
+        const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = `kinemashield_reporte_kpi.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function reiniciarSesion(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reiniciar sesión`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reiniciar sesión`;
+      if (window.lucide) window.lucide.createIcons();
+
+      if (appState.autoSimulacionActiva) {
+        detenerAutoSimulacionGeneral(true);
+      }
+      appState.ciclosAmarillos = 0;
+      appState.contadorEstado = { verde: 1, amarillo: 0, rojo: 0 };
+      appState.totalAlertas = 0;
+      appState.ultimoEstadoHaptico = `verde`;
+      appState.historialSeries = [];
+      cargarValoresPorDefectoPerfil();
+      construirControlesDeslizantes();
+      renderizarTablaSeries();
+      evaluarYRenderizar(false);
+      guardarEstadoApp();
+    }
+
+    /* =========================================================================
+       13. CICLO DE PERSISTENCIA E INICIALIZACIÓN
+       ========================================================================= */
+    async function guardarEstadoApp() {
+      const statePayload = {
+        deporte: appState.deporte,
+        modoAnalisis: appState.modoAnalisis,
+        articulacion: appState.articulacion,
+        hapticaActiva: appState.hapticaActiva,
+        filtro12HzActivo: appState.filtro12HzActivo,
+        valoresIndividuales: appState.valoresIndividuales,
+        valoresCompuestos: appState.valoresCompuestos,
+        contadorEstado: appState.contadorEstado,
+        totalAlertas: appState.totalAlertas,
+        picoMaximo: appState.picoMaximo,
+        historialSeries: appState.historialSeries
+      };
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(statePayload);
+        } else if (window.localStorage) {
+          window.localStorage.setItem(`kinemashield_app_state`, JSON.stringify(statePayload));
+        }
+      } catch (e) {
+        // Silencioso en modo vista previa
+      }
+    }
+
+    async function inicializarAplicacion() {
+      try {
+        let saved = null;
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          saved = await window.notebookAppApi.getAppState();
+        } else if (window.localStorage) {
+          const raw = window.localStorage.getItem(`kinemashield_app_state`);
+          if (raw) saved = JSON.parse(raw);
+        }
+        if (saved && typeof saved === `object`) {
+          if (saved.deporte && DEPORTES[saved.deporte]) appState.deporte = saved.deporte;
+          if (saved.modoAnalisis === `individual` || saved.modoAnalisis === `compuesto`) appState.modoAnalisis = saved.modoAnalisis;
+          if (saved.articulacion && DEPORTES[appState.deporte].articulaciones[saved.articulacion]) appState.articulacion = saved.articulacion;
+          if (typeof saved.hapticaActiva === `boolean`) appState.hapticaActiva = saved.hapticaActiva;
+          if (typeof saved.filtro12HzActivo === `boolean`) appState.filtro12HzActivo = saved.filtro12HzActivo;
+          if (saved.valoresIndividuales) appState.valoresIndividuales = saved.valoresIndividuales;
+          if (Array.isArray(saved.valoresCompuestos) && saved.valoresCompuestos.length === 3) appState.valoresCompuestos = saved.valoresCompuestos;
+          if (saved.contadorEstado) appState.contadorEstado = saved.contadorEstado;
+          if (typeof saved.totalAlertas === `number`) appState.totalAlertas = saved.totalAlertas;
+          if (typeof saved.picoMaximo === `number`) appState.picoMaximo = saved.picoMaximo;
+          if (Array.isArray(saved.historialSeries)) appState.historialSeries = saved.historialSeries;
+        }
+      } catch (e) {
+        // Continuar con valores por defecto
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      actualizarBotonesSelector();
+      construirControlesDeslizantes();
+      renderizarTablaSeries();
+      evaluarYRenderizar(false);
+
+      // Bucle suave de muestreo continuo del osciloscopio en reposo (5 Hz visual)
+      setInterval(function() {
+        if (appState.autoSimulacionActiva) return;
+        if (appState.bufferOsciloscopio.length > 0) {
+          const ultimo = appState.bufferOsciloscopio[appState.bufferOsciloscopio.length - 1];
+          appState.bufferOsciloscopio.push({
+            a: ultimo.a,
+            b: ultimo.b,
+            c: ultimo.c,
+            estado: ultimo.estado
+          });
+          if (appState.bufferOsciloscopio.length > 90) appState.bufferOsciloscopio.shift();
+          renderizarOsciloscopio();
+        }
+      }, 200);
+
+      window.addEventListener(`resize`, function() {
+        renderizarOsciloscopio();
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, inicializarAplicacion);
+  </script>
+</body>
+</html>

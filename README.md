@@ -1,11 +1,28 @@
-<div align="center">
+# KinemaShield — Consola Biomecánica Deportiva y Prototipado HIL
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Consola interactiva de monitoreo cinemático en tiempo real, enlace de sensores del smartphone (`DeviceOrientation` / `DeviceMotion`) con respuesta háptica en piel (`navigator.vibrate`, latencia ≤ 120 ms) y especificaciones de diseño estanco IP68.
 
-  <h1>Built with AI Studio</h2>
+## Características principales
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Modos deportivos**: General, Béisbol, Fútbol y Natación IP68.
+- **Análisis dual**:
+  - **Individual por articulación**: Hombro, Codo, Rodilla y Tobillo.
+  - **Compuesto / En conjunto**: Evaluación multi-articular acoplada.
+- **Simulacro Automático (General)**: Simulación continua de movimiento humano a través de zona Verde (funcional), Amarilla (fatiga) y Roja (sobrecarga), con disparo háptico automático en sobrecarga.
+- **Enlace HIL y sensores móviles**: Compatibilidad con simulador manual en PC o lectura IMU en vivo desde smartphone con calibración en cero anatómico (`0°`).
+- **Osciloscopio y reporte KPI**: Visualización vectorial SVG, osciloscopio cinemático en tiempo real, captura de series y exportación a CSV.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Estructura del proyecto
 
-</div>
+- `public/index.html` — Aplicación web completa (interfaz, visualización SVG/Canvas, lógica biomecánica y motor háptico).
+- `server.js` — Servidor Express estático en el puerto `3000`.
+- `package.json` — Configuración y scripts de Node.js.
+
+## Ejecución local
+
+```bash
+npm install
+npm start
+```
+
+La aplicación queda disponible en `http://localhost:3000`.

@@ -1,0 +1,5 @@
+{
+  "name": "KinemaShield — Consola Biomecánica Deportiva y Prototipado HIL",
+  "description": "Monitoreo cinemático en tiempo real, enlace de sensores del smartphone con respuesta háptica en piel (≤ 120 ms) y especificaciones estancas IP68 para entrenamiento en clima tropical y ambiente acuático.",
+  "requestFramePermissions": []
+}
