@@ -5,17 +5,11 @@
   const RAD_TO_DEG = 180 / Math.PI;
 
   const ORIENTACIONES_SENSOR = {
-    'vertical-libre': {
-      id: 'vertical-libre',
-      nombre: 'Vertical · Cualquier Dirección Horizontal (Auto)',
-      corto: 'Vertical Invariante',
-      descripcion: 'Mide la inclinación 3D real del segmento sin importar hacia qué dirección horizontal apunte el celular.'
-    },
     'vertical-anterior': {
       id: 'vertical-anterior',
       nombre: 'Vertical · Cara Anterior',
       corto: 'Vertical Anterior',
-      descripcion: 'Celular vertical al frente del segmento (pantalla hacia adelante, puerto USB abajo).'
+      descripcion: 'Celular vertical al frente del segmento (pantalla hacia adelante o hacia ti, puerto USB abajo).'
     },
     'vertical-lateral': {
       id: 'vertical-lateral',
@@ -45,23 +39,23 @@
 
   const PERFILES_MONTAJE = {
     'general.hombro': {
-      orientacion: 'vertical-libre',
-      segmento: 'Brazo distal (cualquier cara lateral/anterior del húmero)',
-      indicacion: 'Coloca el celular vertical en brazalete sobre el brazo, puerto USB hacia el codo; invariante a hacia dónde apunte horizontalmente.',
+      orientacion: 'vertical-anterior',
+      segmento: 'Brazo distal (cara antero-lateral del húmero)',
+      indicacion: 'Coloca el celular vertical en brazalete sobre el brazo, puerto USB hacia el codo; funciona tanto con la cámara hacia el frente como hacia ti.',
       posturaCero: 'Brazo relajado al costado del tronco (0°).',
       svgAnchor: 'brazo'
     },
     'general.codo': {
-      orientacion: 'vertical-libre',
-      segmento: 'Antebrazo proximal (cara externa o anterior)',
-      indicacion: 'Fija el celular vertical 3–5 cm debajo del codo; los ángulos no cambian según la dirección horizontal a la que mire el atleta.',
+      orientacion: 'vertical-anterior',
+      segmento: 'Antebrazo proximal (cara anterior)',
+      indicacion: 'Fija el celular vertical 3–5 cm debajo del codo, puerto USB hacia la muñeca (cámara al frente o hacia ti).',
       posturaCero: 'Brazo extendido en línea neutra (0°).',
       svgAnchor: 'antebrazo'
     },
     'general.rodilla': {
-      orientacion: 'vertical-libre',
-      segmento: 'Tibia proximal (cara anterior o antero-lateral)',
-      indicacion: 'Colócalo vertical 3 cm debajo de la rótula sin cubrirla; invariante a la orientación horizontal en la pierna o campo.',
+      orientacion: 'vertical-anterior',
+      segmento: 'Tibia proximal (cara antero-lateral)',
+      indicacion: 'Colócalo 3 cm debajo de la rótula sin cubrir la articulación; puerto USB hacia el tobillo (cámara al frente o hacia ti).',
       posturaCero: 'De pie con rodilla recta y pie alineado (0°).',
       svgAnchor: 'tibia'
     },
@@ -75,7 +69,7 @@
     'general.compuesto': {
       orientacion: 'vertical-anterior',
       segmento: 'Tibia proximal (cara antero-lateral)',
-      indicacion: 'Banda antideslizante bajo la rótula con pantalla al frente; mide flexión, valgo y acoplamiento sin deriva horizontal.',
+      indicacion: 'Banda antideslizante bajo la rótula; mide flexión, valgo y acoplamiento sin errores por giro horizontal.',
       posturaCero: 'Postura erguida simétrica antes de saltar o bajar en sentadilla (0°).',
       svgAnchor: 'tibia'
     },
@@ -83,7 +77,7 @@
     'beisbol.hombro': {
       orientacion: 'vertical-lateral',
       segmento: 'Antebrazo / Húmero lateral (brazo de lanzar)',
-      indicacion: 'Fija el sensor en cara lateral del antebrazo/brazo para registrar rotación externa y abducción sin depender del rumbo horizontal.',
+      indicacion: 'Fija el sensor en cara lateral del antebrazo/brazo para registrar rotación externa y abducción.',
       posturaCero: 'Hombro abducido a 90° con antebrazo horizontal al frente (0°).',
       svgAnchor: 'brazo'
     },
@@ -95,9 +89,9 @@
       svgAnchor: 'antebrazo'
     },
     'beisbol.rodilla': {
-      orientacion: 'vertical-libre',
+      orientacion: 'vertical-anterior',
       segmento: 'Tibia proximal (pierna delantera de apoyo)',
-      indicacion: 'Pierna adelantada del lanzador, vertical 3 cm bajo la rótula; invariante al ángulo horizontal del montículo.',
+      indicacion: 'Pierna adelantada del lanzador, vertical 3 cm bajo la rótula con puerto hacia el tobillo.',
       posturaCero: 'De pie en postura neutra antes de la zancada (0°).',
       svgAnchor: 'tibia'
     },
@@ -111,15 +105,15 @@
     'beisbol.compuesto': {
       orientacion: 'vertical-lateral',
       segmento: 'Brazo dominante (húmero/antebrazo lateral)',
-      indicacion: 'Sensor maestro en brazo de lanzar; acopla rotación de hombro, valgo de codo y referencia de apoyo.',
+      indicacion: 'Sensor maestro en cara lateral del brazo de lanzar; acopla rotación de hombro, valgo de codo y referencia de apoyo.',
       posturaCero: 'De pie con brazo neutro antes de iniciar el wind-up (0°).',
       svgAnchor: 'brazo'
     },
 
     'futbol.rodilla': {
-      orientacion: 'vertical-libre',
+      orientacion: 'vertical-anterior',
       segmento: 'Tibia proximal (bajo rótula / sobre espinillera)',
-      indicacion: 'Vertical en la tibia proximal; los ángulos de flexión se mantienen exactos en cualquier dirección horizontal de carrera.',
+      indicacion: 'Vertical en la tibia proximal para capturar flexión de frenado y valgo dinámico en cortes laterales.',
       posturaCero: 'De pie con rodilla extendida en postura atlética neutra (0°).',
       svgAnchor: 'tibia'
     },
@@ -131,45 +125,45 @@
       svgAnchor: 'pie'
     },
     'futbol.hombro': {
-      orientacion: 'vertical-libre',
-      segmento: 'Brazo distal (cualquier cara vertical)',
-      indicacion: 'Brazalete vertical en brazo; invariante a hacia dónde apunte el atleta en el campo.',
+      orientacion: 'vertical-anterior',
+      segmento: 'Brazo distal (cara anterior)',
+      indicacion: 'Brazalete vertical sobre el brazo con puerto hacia el codo para medir elevación y abducción en disputas.',
       posturaCero: 'Brazo relajado al costado del torso en carrera neutra (0°).',
       svgAnchor: 'brazo'
     },
     'futbol.codo': {
-      orientacion: 'vertical-libre',
-      segmento: 'Antebrazo proximal (vertical)',
-      indicacion: 'Vertical 3–5 cm debajo del codo; invariante a la orientación horizontal del cuerpo.',
+      orientacion: 'vertical-anterior',
+      segmento: 'Antebrazo proximal (cara anterior)',
+      indicacion: 'Vertical 3–5 cm debajo del codo con puerto hacia la mano.',
       posturaCero: 'Brazo extendido en línea neutra (0°).',
       svgAnchor: 'antebrazo'
     },
     'futbol.compuesto': {
       orientacion: 'vertical-anterior',
       segmento: 'Tibia proximal (cara antero-lateral)',
-      indicacion: 'Banda bajo la rótula con pantalla al frente; captura flexión de frenado, valgo dinámico y rotación tibial sin deriva de brújula.',
+      indicacion: 'Banda bajo la rótula con pantalla al frente; captura flexión de frenado, valgo dinámico y rotación tibial.',
       posturaCero: 'De pie mirando al frente antes de ejecutar el corte (0°).',
       svgAnchor: 'tibia'
     },
 
     'natacion.hombro': {
-      orientacion: 'vertical-libre',
-      segmento: 'Brazo proximal IP68 (húmero vertical en reposo)',
-      indicacion: 'Banda estanca IP68 en el brazo con perfil hidrodinámico; invariante al rumbo de nado.',
+      orientacion: 'vertical-anterior',
+      segmento: 'Brazo proximal IP68 (cara anterior del húmero)',
+      indicacion: 'Banda estanca IP68 en el brazo con perfil hidrodinámico, borde superior hacia el hombro y puerto hacia el codo.',
       posturaCero: 'Brazo extendido pegado al costado del tronco (0°).',
       svgAnchor: 'brazo'
     },
     'natacion.codo': {
-      orientacion: 'vertical-libre',
-      segmento: 'Antebrazo proximal IP68',
-      indicacion: 'Fijación estanca 4 cm debajo del codo; invariante al sentido del carril.',
+      orientacion: 'vertical-anterior',
+      segmento: 'Antebrazo proximal IP68 (cara anterior)',
+      indicacion: 'Fijación estanca 4 cm debajo del codo; alinear en escuadra de 90° antes de calibrar Cero 0°.',
       posturaCero: 'Antebrazo en escuadra de 90° (referencia codo alto neutro).',
       svgAnchor: 'antebrazo'
     },
     'natacion.rodilla': {
-      orientacion: 'vertical-libre',
-      segmento: 'Tibia proximal IP68',
-      indicacion: 'Banda estanca bajo la rótula; invariante a la dirección horizontal de la piscina.',
+      orientacion: 'vertical-anterior',
+      segmento: 'Tibia proximal IP68 (cara anterior)',
+      indicacion: 'Banda estanca bajo la rótula; flexión sagital en patada de braza y vigilancia de valgo medial.',
       posturaCero: 'Rodilla flexionada a 90° en posición de recobro neutro.',
       svgAnchor: 'tibia'
     },
@@ -183,7 +177,7 @@
     'natacion.compuesto': {
       orientacion: 'horizontal-banda',
       segmento: 'Esternón (banda pectoral horizontal IP68)',
-      indicacion: 'Celular horizontal en el esternón (invariante al rumbo del carril); mide rolido de tronco respecto a la vertical.',
+      indicacion: 'Celular horizontal en el esternón (pantalla afuera, borde superior hacia un costado); mide rolido de tronco.',
       posturaCero: 'Nadador en posición hidrodinámica horizontal plana (0° rolido).',
       svgAnchor: 'pecho'
     }
@@ -270,13 +264,8 @@
 
   function resolverEjePorOrientacion(orientacion, plano, ladoCorporal) {
     const sideSign = ladoCorporal === 'izquierdo' ? -1 : 1;
-    const ori = ORIENTACIONES_SENSOR[orientacion] ? orientacion : 'vertical-libre';
+    const ori = ORIENTACIONES_SENSOR[orientacion] ? orientacion : 'vertical-anterior';
 
-    if (ori === 'vertical-libre') {
-      if (plano === 'sagital') return { eje: 'total', signo: 1, etiqueta: 'Inclinación 3D (Invariante horiz.)' };
-      if (plano === 'frontal' || plano === 'axial') return { eje: 'cero', signo: 1, etiqueta: 'Plano neutro (usa Cara Anterior/Lateral para plano sec.)' };
-      return { eje: 'total', signo: 1, etiqueta: 'Inclinación 3D' };
-    }
     if (ori === 'vertical-lateral') {
       if (plano === 'sagital') return { eje: 'z', signo: sideSign, etiqueta: `Z pantalla (${sideSign > 0 ? '+' : '-'})` };
       if (plano === 'frontal') return { eje: 'x', signo: sideSign, etiqueta: `Pitch X (${sideSign > 0 ? '+' : '-'})` };
@@ -327,10 +316,11 @@
     }
 
     let valor;
-    if (chCfg.min >= 0 && neutro === 0) {
+    if (neutro === 0 && !invertirPolaridad) {
+      // Simétrico frente a rotación de 180° alrededor del eje central (cámara al frente o hacia ti)
       valor = Math.abs(rawDelta) * scale;
-    } else if (map.eje === 'total') {
-      valor = neutro + rawDelta * scale;
+    } else if (neutro === 0 && invertirPolaridad) {
+      valor = rawDelta * scale;
     } else {
       valor = neutro + rawDelta * scale;
     }
@@ -342,7 +332,7 @@
   function mapearIMUPorColocacion(params) {
     const localAngles = params.localAngles || { x: 0, y: 0, z: 0, total: 0 };
     const canales = params.canales || [];
-    const orientacion = params.orientacion || 'vertical-libre';
+    const orientacion = params.orientacion || 'vertical-anterior';
     const ladoCorporal = params.ladoCorporal || 'derecho';
     const invertirPolaridad = Boolean(params.invertirPolaridad);
 

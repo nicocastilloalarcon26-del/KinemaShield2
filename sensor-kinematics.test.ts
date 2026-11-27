@@ -117,14 +117,14 @@ test('all 20 sport/joint and compound mounting profiles exist', () => {
     const pc = ks.obtenerPerfilMontaje(s, 'compuesto', 'rodilla');
     assert.ok(pc && pc.segmento && pc.orientacion && pc.posturaCero, `Missing compound mount for ${s}`);
   }
-  assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'rodilla').orientacion, 'vertical-libre');
-  assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'hombro').orientacion, 'vertical-libre');
+  assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'rodilla').orientacion, 'vertical-anterior');
+  assert.equal(ks.obtenerPerfilMontaje('general', 'individual', 'hombro').orientacion, 'vertical-anterior');
 });
 
-test('computeRelativeLocalAngles is strictly invariant to horizontal heading alpha (0-360 deg)', () => {
+test('computeRelativeLocalAngles is strictly invariant to horizontal central-axis rotation alpha (0-360 deg)', () => {
   const headings = [0, 45, 90, 135, 180, 270, 359];
 
-  // Upright vertical neutral (beta=90, gamma=0) -> horizontal turn only
+  // Upright vertical neutral (beta=90, gamma=0) -> rotating around central axis only
   const r0 = { alpha: 15, beta: 90, gamma: 0 };
   for (const alpha of headings) {
     const rel = ks.computeRelativeLocalAngles(r0, { alpha, beta: 90, gamma: 0 });
@@ -142,7 +142,7 @@ test('computeRelativeLocalAngles is strictly invariant to horizontal heading alp
     assert.ok(Math.abs(rel.total - baseBent.total) < 1e-6);
   }
 
-  // Flat posture (beta=0, gamma=0) -> rotating horizontally on a table/foot must stay 0°
+  // Flat posture (beta=0, gamma=0) -> rotating horizontally (camera forward vs camera toward you) must stay 0°
   const flat0 = { alpha: 10, beta: 0, gamma: 0 };
   for (const alpha of headings) {
     const rel = ks.computeRelativeLocalAngles(flat0, { alpha, beta: 0, gamma: 0 });
@@ -150,51 +150,30 @@ test('computeRelativeLocalAngles is strictly invariant to horizontal heading alp
   }
 });
 
-test('vertical-libre measures identical flexion regardless of horizontal face around limb and keeps frontal/axial safe', () => {
+test('camera pointing forward vs pointing toward person both yield positive flexion and live valgo', () => {
   const kneeChannels = [
     { id: 'flexion', plano: 'sagital', min: -10, max: 145, valorInicial: 58, neutro: 0 },
     { id: 'valgo', plano: 'frontal', min: 0, max: 25, valorInicial: 4, neutro: 0 }
   ];
 
-  // Front strap, side strap, and 45-degree diagonal strap all give ~60° flexion & safe 4° valgo
-  const front = ks.mapearIMUPorColocacion({
-    localAngles: { x: 60, y: 0, z: 0, total: 60 },
+  // Camera facing forward (e.g. +58 deg pitch) and facing toward user (-58 deg pitch) both read 58° flexion & real 5° valgo
+  const cameraFront = ks.mapearIMUPorColocacion({
+    localAngles: { x: 58, y: 0, z: 5 },
     canales: kneeChannels,
-    orientacion: 'vertical-libre',
+    orientacion: 'vertical-anterior',
     ladoCorporal: 'derecho',
     invertirPolaridad: false
   });
-  const side = ks.mapearIMUPorColocacion({
-    localAngles: { x: 0, y: 0, z: 60, total: 60 },
+  const cameraTowardPerson = ks.mapearIMUPorColocacion({
+    localAngles: { x: -58, y: 0, z: -5 },
     canales: kneeChannels,
-    orientacion: 'vertical-libre',
-    ladoCorporal: 'derecho',
-    invertirPolaridad: false
-  });
-  const diag = ks.mapearIMUPorColocacion({
-    localAngles: { x: 42.426, y: 0, z: 42.426, total: 60 },
-    canales: kneeChannels,
-    orientacion: 'vertical-libre',
+    orientacion: 'vertical-anterior',
     ladoCorporal: 'derecho',
     invertirPolaridad: false
   });
 
-  assert.deepEqual(front.valores, [60, 4]);
-  assert.deepEqual(side.valores, [60, 4]);
-  assert.deepEqual(diag.valores, [60, 4]);
-
-  // Shoulder in vertical-libre keeps secondary axial rotation at safe valorInicial (55°)
-  const shoulderChannels = [
-    { id: 'elevacion', plano: 'sagital', min: 0, max: 185, valorInicial: 95, neutro: 0 },
-    { id: 'rotExt', plano: 'axial', min: 0, max: 145, valorInicial: 55, neutro: 0 }
-  ];
-  const shoulderRes = ks.mapearIMUPorColocacion({
-    localAngles: { x: 140, y: 0, z: 0, total: 140 },
-    canales: shoulderChannels,
-    orientacion: 'vertical-libre',
-    ladoCorporal: 'derecho',
-    invertirPolaridad: false
-  });
-  assert.deepEqual(shoulderRes.valores, [140, 55]);
+  assert.deepEqual(cameraFront.valores, [58, 5]);
+  assert.deepEqual(cameraTowardPerson.valores, [58, 5]);
 });
+
 
