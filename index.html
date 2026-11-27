@@ -105,6 +105,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       overflow-x: clip;
+      overflow-anchor: none;
       margin: 0;
       padding: 0;
       background-color: var(--background);
@@ -123,8 +124,13 @@
       max-width: 1260px;
       margin: 0 auto;
       overflow: hidden;
+      overflow-anchor: none;
     }
-    .page-grid * { min-width: 0; }
+    .page-grid * { min-width: 0; overflow-anchor: none; }
+    #kpi-semaphore-note { min-height: 3.1em; }
+    #preventive-guidance { min-height: 4.2em; }
+    #hil-status-text { min-height: 2.2em; }
+    #haptic-log-banner { min-height: 3.2em; }
 
     /* Focus rings */
     :focus-visible {
@@ -846,6 +852,7 @@
           <button type="button" class="btn btn-sm" style="flex: 1;" onclick="probarVibracionHaptica()">Probar Háptica</button>
         </div>
         <span class="data-label" id="hil-status-text">Simulador HIL activo · Sin hardware móvil</span>
+        <span class="data-label" id="haptic-support-banner" style="color: var(--primary);">Háptica: verificando soporte móvil...</span>
       </div>
     </section>
 
@@ -987,6 +994,14 @@
               <div class="data-label">Disparo automático en Amarillo/Rojo (≤ 120 ms)</div>
             </div>
             <button type="button" class="switch-btn" id="toggle-haptic" role="switch" aria-checked="true" aria-label="Activar respuesta háptica" onclick="alternarHaptica(this)"></button>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem;">Alerta Sonora de Respaldo (iPhone / Silencio)</div>
+              <div class="data-label">Pulso acústico si iOS o ajustes bloquean la vibración web</div>
+            </div>
+            <button type="button" class="switch-btn" id="toggle-audio-fallback" role="switch" aria-checked="false" aria-label="Activar alerta sonora de respaldo" onclick="alternarAudioFallback(this)"></button>
           </div>
 
           <div class="toggle-row">
@@ -1858,6 +1873,7 @@
       fuenteHIL: `simulador`,
       autoSimulacionActiva: false,
       hapticaActiva: true,
+      audioFallbackActivo: false,
       filtro12HzActivo: false,
       valoresIndividuales: { primario: 58, secundario: 4 },
       valoresCompuestos: [62, 4, 19],
@@ -1883,6 +1899,7 @@
     let autoSimIntervalId = null;
     let autoSimInicioTs = 0;
     let ultimoImuEvalTs = 0;
+    let audioCtxHaptico = null;
 
     /* =========================================================================
        3. UTILIDADES DE COLOR Y TOKENS CSS
@@ -2047,7 +2064,9 @@
     }
 
     function iniciarAutoSimulacionGeneral() {
+      desbloquearAudioAlerta();
       if (autoSimIntervalId) clearInterval(autoSimIntervalId);
+      const cambioDeporte = appState.deporte !== `general`;
       appState.autoSimulacionActiva = true;
       appState.deporte = `general`;
       appState.fuenteHIL = `simulador`;
@@ -2056,7 +2075,7 @@
       autoSimInicioTs = performance.now();
 
       actualizarBotonesSelector();
-      construirControlesDeslizantes();
+      if (cambioDeporte) construirControlesDeslizantes();
       ejecutarPasoAutoSimulacion();
       autoSimIntervalId = setInterval(ejecutarPasoAutoSimulacion, 70);
     }
@@ -2133,6 +2152,9 @@
 
       const swHaptic = document.getElementById(`toggle-haptic`);
       if (swHaptic) swHaptic.setAttribute(`aria-checked`, appState.hapticaActiva ? `true` : `false`);
+
+      const swAudio = document.getElementById(`toggle-audio-fallback`);
+      if (swAudio) swAudio.setAttribute(`aria-checked`, appState.audioFallbackActivo ? `true` : `false`);
 
       const swimmerRow = document.getElementById(`swimmer-cycle-row`);
       if (swimmerRow) swimmerRow.style.display = sport.esAcuatico ? `flex` : `none`;
@@ -2454,9 +2476,63 @@
     /* =========================================================================
        8. MOTOR HÁPTICO EN PIEL (navigator.vibrate) Y MEDICIÓN DE LATENCIA
        ========================================================================= */
+    function desbloquearAudioAlerta() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtxHaptico) {
+          audioCtxHaptico = new AudioCtx();
+        }
+        if (audioCtxHaptico.state === `suspended`) {
+          audioCtxHaptico.resume().catch(function() {});
+        }
+        return audioCtxHaptico;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function sonarAlertaHaptica(estado) {
+      if (!appState.audioFallbackActivo) return;
+      const ctx = desbloquearAudioAlerta();
+      if (!ctx || ctx.state !== `running`) return;
+      try {
+        const ahora = ctx.currentTime;
+        const pulsos = estado === `rojo`
+          ? [{ t: 0, f: 880, d: 0.14 }, { t: 0.2, f: 660, d: 0.2 }]
+          : [{ t: 0, f: 520, d: 0.08 }];
+        pulsos.forEach(function(p) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = `triangle`;
+          osc.frequency.setValueAtTime(p.f, ahora + p.t);
+          gain.gain.setValueAtTime(0.001, ahora + p.t);
+          gain.gain.exponentialRampToValueAtTime(0.18, ahora + p.t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, ahora + p.t + p.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ahora + p.t);
+          osc.stop(ahora + p.t + p.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
     function alternarHaptica(btn) {
+      desbloquearAudioAlerta();
       appState.hapticaActiva = !appState.hapticaActiva;
       btn.setAttribute(`aria-checked`, appState.hapticaActiva ? `true` : `false`);
+      actualizarBannerSoporteHaptico(null);
+      guardarEstadoApp();
+    }
+
+    function alternarAudioFallback(btn) {
+      appState.audioFallbackActivo = !appState.audioFallbackActivo;
+      btn.setAttribute(`aria-checked`, appState.audioFallbackActivo ? `true` : `false`);
+      if (appState.audioFallbackActivo) {
+        desbloquearAudioAlerta();
+        sonarAlertaHaptica(`amarillo`);
+      }
+      actualizarBannerSoporteHaptico(null);
       guardarEstadoApp();
     }
 
@@ -2473,14 +2549,51 @@
       guardarEstadoApp();
     }
 
+    function estaEnIframe() {
+      try {
+        return window.self !== window.top;
+      } catch (e) {
+        return true;
+      }
+    }
+
     function diagnosticarSoporteVibracion(hardwareOk) {
       if (typeof navigator === `undefined` || typeof navigator.vibrate !== `function`) {
-        return `Sin soporte físico (iOS/Safari no soporta navigator.vibrate)`;
+        return `iPhone/iOS no soporta vibración web (alerta sonora de respaldo activa)`;
       }
       if (!hardwareOk) {
-        return `Bloqueado por navegador/iframe o falta toque previo`;
+        if (estaEnIframe()) {
+          return `Bloqueado por vista previa (iframe): ábrelo directo en tu URL github.io`;
+        }
+        return `Bloqueado por navegador (toca la pantalla o revisa permisos)`;
       }
       return `Motor físico activado`;
+    }
+
+    function actualizarBannerSoporteHaptico(hardwareOk) {
+      const el = document.getElementById(`haptic-support-banner`);
+      if (!el) return;
+      if (typeof navigator === `undefined` || typeof navigator.vibrate !== `function`) {
+        el.textContent = appState.audioFallbackActivo
+          ? `Háptica: iPhone/iOS no permite vibración web · Alerta sonora activa`
+          : `Háptica: iPhone/iOS bloquea vibración web (activa Alerta Sonora)`;
+        el.style.color = `var(--warning)`;
+        return;
+      }
+      if (estaEnIframe() && hardwareOk === false) {
+        el.textContent = `Háptica bloqueada en vista previa (iframe) · Abre en github.io`;
+        el.style.color = `var(--warning)`;
+        return;
+      }
+      if (hardwareOk === true) {
+        el.textContent = `Háptica: Motor físico activado (revisa "Vibración táctil" si no se siente)`;
+        el.style.color = `var(--tertiary)`;
+      } else {
+        el.textContent = estaEnIframe()
+          ? `Vista previa en iframe puede bloquear vibración · Mejor en github.io`
+          : `Vibración web lista (requiere Android con "Vibración táctil" activa)`;
+        el.style.color = `var(--primary)`;
+      }
     }
 
     function dispararHaptica(estado, latenciaMs) {
@@ -2495,9 +2608,6 @@
       }
 
       if (estado === `verde`) {
-        if (appState.ultimoEstadoHaptico !== `verde` && typeof navigator !== `undefined` && typeof navigator.vibrate === `function`) {
-          try { navigator.vibrate(0); } catch (e) {}
-        }
         appState.ultimoEstadoHaptico = `verde`;
         if (svgLbl) svgLbl.textContent = `IP68 · ERM LISTO`;
         return;
@@ -2509,16 +2619,16 @@
 
       // Escalamiento inmediato a Rojo: nunca bloquear la alerta crítica por el cooldown amarillo previo
       const esEscalamientoCritico = estado === `rojo` && appState.ultimoEstadoHaptico !== `rojo`;
-      const cooldownMs = estado === `rojo` ? 850 : 450;
+      const cooldownMs = estado === `rojo` ? 1100 : 500;
       if (!esEscalamientoCritico && (ahora - appState.ultimoDisparoHapticoTs < cooldownMs)) return;
       appState.ultimoDisparoHapticoTs = ahora;
       appState.ultimoEstadoHaptico = estado;
 
-      let patron = [80];
-      let desc = `Pulso preventivo (80 ms)`;
+      let patron = [110];
+      let desc = `Pulso preventivo (110 ms)`;
       if (estado === `rojo`) {
-        patron = [240, 80, 240];
-        desc = `Alerta crítica en piel (240-80-240 ms)`;
+        patron = [350, 100, 350];
+        desc = `Alerta crítica en piel (350-100-350 ms)`;
       }
 
       let hardwareSoportado = false;
@@ -2529,6 +2639,8 @@
           hardwareSoportado = false;
         }
       }
+      sonarAlertaHaptica(estado);
+      actualizarBannerSoporteHaptico(hardwareSoportado);
 
       if (svgLbl) {
         svgLbl.textContent = estado === `rojo` ? `IP68 · VIBRA ROJO` : `IP68 · VIBRA ÁMBAR`;
@@ -2550,15 +2662,19 @@
     }
 
     function probarVibracionHaptica() {
+      desbloquearAudioAlerta();
       const t0 = performance.now();
       let vibrated = false;
       if (typeof navigator !== `undefined` && typeof navigator.vibrate === `function`) {
         try {
-          vibrated = Boolean(navigator.vibrate([220, 70, 220]));
+          vibrated = Boolean(navigator.vibrate([300, 90, 300]));
         } catch (e) {
           vibrated = false;
         }
       }
+      sonarAlertaHaptica(`rojo`);
+      actualizarBannerSoporteHaptico(vibrated);
+
       const lat = Math.max(1.2, performance.now() - t0 + 2.4);
       appState.ultimaLatenciaMs = lat;
 
@@ -2578,7 +2694,7 @@
 
       const banner = document.getElementById(`haptic-log-banner`);
       if (banner) {
-        banner.innerHTML = `<span><strong>Prueba háptica manual:</strong> Pulso 220-70-220 ms en ${lat.toFixed(1)} ms · [${diag}].</span>`;
+        banner.innerHTML = `<span><strong>Prueba háptica manual:</strong> Pulso 300-90-300 ms en ${lat.toFixed(1)} ms · [${diag}].</span>`;
       }
     }
 
@@ -2738,7 +2854,9 @@
       if (lr) lr.className = `sem-lamp ${res.estado === `rojo` ? `is-lit-rojo` : ``}`;
 
       const listEl = document.getElementById(`active-thresholds-list`);
-      if (listEl) {
+      const profileKey = `${appState.deporte}:${appState.modoAnalisis}:${appState.articulacion}`;
+      if (listEl && listEl.dataset.profileKey !== profileKey) {
+        listEl.dataset.profileKey = profileKey;
         let html = ``;
         umbrales.forEach(function(u) {
           html += `<div class="threshold-item"><span>${u.etiqueta}</span><span class="t-val">${u.texto}</span></div>`;
@@ -3167,6 +3285,7 @@
         modoAnalisis: appState.modoAnalisis,
         articulacion: appState.articulacion,
         hapticaActiva: appState.hapticaActiva,
+        audioFallbackActivo: appState.audioFallbackActivo,
         filtro12HzActivo: appState.filtro12HzActivo,
         valoresIndividuales: appState.valoresIndividuales,
         valoresCompuestos: appState.valoresCompuestos,
@@ -3187,6 +3306,9 @@
     }
 
     async function inicializarAplicacion() {
+      const soportaVibracionWeb = typeof navigator !== `undefined` && typeof navigator.vibrate === `function`;
+      appState.audioFallbackActivo = !soportaVibracionWeb;
+
       try {
         let saved = null;
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
@@ -3200,6 +3322,7 @@
           if (saved.modoAnalisis === `individual` || saved.modoAnalisis === `compuesto`) appState.modoAnalisis = saved.modoAnalisis;
           if (saved.articulacion && DEPORTES[appState.deporte].articulaciones[saved.articulacion]) appState.articulacion = saved.articulacion;
           if (typeof saved.hapticaActiva === `boolean`) appState.hapticaActiva = saved.hapticaActiva;
+          if (typeof saved.audioFallbackActivo === `boolean`) appState.audioFallbackActivo = saved.audioFallbackActivo;
           if (typeof saved.filtro12HzActivo === `boolean`) appState.filtro12HzActivo = saved.filtro12HzActivo;
 
           cargarValoresPorDefectoPerfil();
@@ -3245,9 +3368,12 @@
       }
 
       actualizarBotonesSelector();
+      actualizarBannerSoporteHaptico(null);
       construirControlesDeslizantes();
       renderizarTablaSeries();
       evaluarYRenderizar(false);
+
+      document.addEventListener(`pointerdown`, desbloquearAudioAlerta, { passive: true, once: true });
 
       // Bucle suave de muestreo continuo del osciloscopio en reposo (5 Hz visual)
       setInterval(function() {
