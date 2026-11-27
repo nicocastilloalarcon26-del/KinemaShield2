@@ -321,6 +321,8 @@
     .status-chip {
       display: inline-flex;
       align-items: center;
+      flex-shrink: 0;
+      white-space: nowrap;
       gap: var(--space-xs);
       padding: var(--space-2xs) var(--space-sm);
       border-radius: var(--rounded);
@@ -496,19 +498,23 @@
     }
     .threshold-item {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-sm);
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
       padding: var(--space-xs) var(--space-sm);
       background: var(--surface-container-low);
       border-radius: var(--rounded);
-      font-size: 0.85rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
     }
     .threshold-item .t-val {
       font-family: var(--font-label);
       font-variant-numeric: tabular-nums;
       font-size: var(--label-size);
-      color: var(--on-surface);
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
     }
 
     /* Telemetry Oscilloscope */
@@ -846,11 +852,11 @@
     <!-- Jerarquía de KPIs Principales -->
     <section class="kpi-grid" aria-label="Indicadores clave en tiempo real">
       <article class="kpi-card" id="kpi-card-semaphore" data-semaphore="verde">
-        <span class="data-label">Semáforo Biomecánico</span>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);">
-          <span class="metric-value" id="kpi-semaphore-title">Verde · Seguro</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-xs);">
+          <span class="data-label">Semáforo Biomecánico</span>
           <span class="status-chip" id="kpi-semaphore-chip" data-state="verde">Zona Segura</span>
         </div>
+        <span class="metric-value" id="kpi-semaphore-title" style="font-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.5rem);">Verde · Seguro</span>
         <span class="metric-delta is-ok" id="kpi-semaphore-note">Alineación articular dentro de rango funcional bajo carga.</span>
       </article>
 
@@ -901,7 +907,7 @@
 
               <!-- Indicador de módulo KinemaShield adherido -->
               <g id="svg-module-badge" transform="translate(18, 18)">
-                <rect x="0" y="0" width="152" height="30" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1" />
+                <rect x="0" y="0" width="168" height="30" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1" />
                 <circle id="svg-haptic-dot" cx="15" cy="15" r="5" fill="var(--tertiary)" />
                 <circle id="svg-haptic-wave" class="haptic-ring" cx="15" cy="15" r="10" fill="none" stroke="var(--error)" stroke-width="2" />
                 <text id="svg-haptic-label" x="27" y="19" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10.5">IP68 · ERM LISTO</text>
@@ -1241,7 +1247,7 @@
               { etiqueta: `Rojo (Riesgo)`, texto: `Hiperext. (< -5°), rígido < 30° o Valgo > 10°` }
             ],
             evaluar: function(p, s) {
-              if (p < -5 || s > 10 || (p < 30 && p >= 0)) {
+              if (p < -5 || s > 10 || p < 30) {
                 return {
                   estado: `rojo`,
                   titulo: `Rojo · Riesgo Articular Rodilla`,
@@ -1654,7 +1660,7 @@
                 guia: `Acoplamiento de alto riesgo: Flexión ${f.toFixed(0)}° (< 35°) + Valgo ${val.toFixed(0)}° (> 12°) + Rotación tibial ${rot.toFixed(0)}° (> 12°). Desaceleración insegura sin contacto.`
               };
             }
-            if (f < 35 || val >= 8 || rot >= 10) {
+            if (f < 40 || val >= 8 || rot >= 10) {
               return {
                 estado: `amarillo`,
                 titulo: `Amarillo · Fatiga de Pivote`,
@@ -1876,6 +1882,7 @@
     let scopeAnimId = null;
     let autoSimIntervalId = null;
     let autoSimInicioTs = 0;
+    let ultimoImuEvalTs = 0;
 
     /* =========================================================================
        3. UTILIDADES DE COLOR Y TOKENS CSS
@@ -2091,10 +2098,13 @@
       if (btnAutoSim) {
         btnAutoSim.classList.toggle(`is-active`, autoSim);
         btnAutoSim.setAttribute(`aria-pressed`, autoSim ? `true` : `false`);
-        btnAutoSim.innerHTML = autoSim
-          ? `<i data-lucide="square" aria-hidden="true"></i> Detener Simulacro (General)`
-          : `<i data-lucide="play" aria-hidden="true"></i> Simulacro Automático (General)`;
-        if (window.lucide) window.lucide.createIcons();
+        if (btnAutoSim.dataset.active !== String(autoSim)) {
+          btnAutoSim.dataset.active = String(autoSim);
+          btnAutoSim.innerHTML = autoSim
+            ? `<i data-lucide="square" aria-hidden="true"></i> Detener Simulacro (General)`
+            : `<i data-lucide="play" aria-hidden="true"></i> Simulacro Automático (General)`;
+          if (window.lucide) window.lucide.createIcons();
+        }
       }
 
       const jointGroup = document.getElementById(`joint-selector-group`);
@@ -2347,6 +2357,10 @@
       actualizarLecturaIMUCruda();
 
       if (appState.fuenteHIL === `imu`) {
+        const ahoraImu = performance.now();
+        if (ahoraImu - ultimoImuEvalTs < 70) return;
+        ultimoImuEvalTs = ahoraImu;
+
         const relBeta = appState.imuCrudo.beta - appState.calibracionOffset.beta;
         const relGamma = appState.imuCrudo.gamma - appState.calibracionOffset.gamma;
         const relAlpha = ((appState.imuCrudo.alpha - appState.calibracionOffset.alpha + 540) % 360) - 180;
@@ -2393,8 +2407,10 @@
       const sport = DEPORTES[appState.deporte];
       if (appState.modoAnalisis === `individual`) {
         const art = sport.articulaciones[appState.articulacion];
-        const pClamp = Math.max(art.primario.min, Math.min(art.primario.max, Math.round(Math.abs(relBeta))));
-        const sClamp = Math.max(art.secundario.min, Math.min(art.secundario.max, Math.round(Math.abs(relGamma))));
+        const rawP = art.primario.min < 0 ? relBeta : Math.abs(relBeta);
+        const rawS = art.secundario.min < 0 ? relGamma : Math.abs(relGamma);
+        const pClamp = Math.max(art.primario.min, Math.min(art.primario.max, Math.round(rawP)));
+        const sClamp = Math.max(art.secundario.min, Math.min(art.secundario.max, Math.round(rawS)));
         appState.valoresIndividuales.primario = pClamp;
         appState.valoresIndividuales.secundario = sClamp;
         sincronizarSlidersDesdeCodigo([pClamp, sClamp]);
@@ -2521,7 +2537,7 @@
       if (wave) {
         wave.setAttribute(`stroke`, estado === `rojo` ? `var(--error)` : `var(--warning)`);
         wave.classList.remove(`is-firing`);
-        void wave.offsetWidth;
+        void wave.getBoundingClientRect();
         wave.classList.add(`is-firing`);
       }
 
@@ -2550,7 +2566,7 @@
       if (wave) {
         wave.setAttribute(`stroke`, `var(--primary)`);
         wave.classList.remove(`is-firing`);
-        void wave.offsetWidth;
+        void wave.getBoundingClientRect();
         wave.classList.add(`is-firing`);
       }
 
@@ -2774,7 +2790,7 @@
 
       if (appState.modoAnalisis === `individual`) {
         // Diagrama goniométrico de articulación aislada + vector secundario
-        const cx = 190, cy = 115, r = 82;
+        const cx = 182, cy = 128, r = 74;
         const anguloVis = Math.max(-35, Math.min(175, valA));
         const pSeg = polarToXY(cx, cy, r + 10, anguloVis);
 
@@ -2782,16 +2798,16 @@
           <path d="${describirArco(cx, cy, r, 15, 130)}" fill="var(--sage-tint)" />
           <path d="${describirArco(cx, cy, r, 130, 165)}" fill="var(--amber-tint)" />
           <path d="${describirArco(cx, cy, r, -25, 15)}" fill="var(--error-tint)" />
-          <line x1="${cx}" y1="${cy - 88}" x2="${cx}" y2="${cy}" stroke="var(--outline)" stroke-width="10" stroke-linecap="round" />
-          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + 95}" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="4 4" />
+          <line x1="${cx}" y1="${cy - 78}" x2="${cx}" y2="${cy}" stroke="var(--outline)" stroke-width="10" stroke-linecap="round" />
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + 86}" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="4 4" />
           <line x1="${cx}" y1="${cy}" x2="${pSeg.x.toFixed(1)}" y2="${pSeg.y.toFixed(1)}" stroke="${colorEstado}" stroke-width="10" stroke-linecap="round" />
           <circle cx="${cx}" cy="${cy}" r="11" fill="var(--surface-container-high)" stroke="${colorEstado}" stroke-width="3" />
           <!-- Banda Neopreno KinemaShield en segmento distal -->
           <circle cx="${((cx + pSeg.x) / 2).toFixed(1)}" cy="${((cy + pSeg.y) / 2).toFixed(1)}" r="7" fill="var(--primary)" stroke="var(--on-primary)" stroke-width="2" />
-          <text x="278" y="88" fill="${colorEstado}" font-family="var(--font-headline)" font-size="26" font-weight="600">${valA.toFixed(0)}°</text>
-          <text x="278" y="108" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">PRINCIPAL</text>
-          <text x="278" y="144" fill="var(--data-2)" font-family="var(--font-headline)" font-size="20" font-weight="600">${valB.toFixed(0)}${appState.deporte === `natacion` && appState.articulacion === `codo` ? `%` : `°`}</text>
-          <text x="278" y="162" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">SECUNDARIO</text>
+          <text x="280" y="92" fill="${colorEstado}" font-family="var(--font-headline)" font-size="26" font-weight="600">${valA.toFixed(0)}°</text>
+          <text x="280" y="112" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">PRINCIPAL</text>
+          <text x="280" y="148" fill="var(--data-2)" font-family="var(--font-headline)" font-size="20" font-weight="600">${valB.toFixed(0)}${appState.deporte === `natacion` && appState.articulacion === `codo` ? `%` : `°`}</text>
+          <text x="280" y="166" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">SECUNDARIO</text>
         `;
       } else {
         // Diagrama multi-articular compuesto adaptado a cada deporte
@@ -2831,7 +2847,7 @@
           const manoY = codoY - 40;
 
           svgContent += `
-            <text x="175" y="40" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">CADENA DE LANZAMIENTO</text>
+            <text x="18" y="64" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">CADENA DE LANZAMIENTO</text>
             <!-- Pierna de apoyo -->
             <line x1="150" y1="155" x2="${kx.toFixed(1)}" y2="188" stroke="var(--outline)" stroke-width="7" stroke-linecap="round" />
             <line x1="${kx.toFixed(1)}" y1="188" x2="132" y2="225" stroke="var(--data-2)" stroke-width="7" stroke-linecap="round" />
@@ -2858,7 +2874,7 @@
           const manoY = codoY + 38;
 
           svgContent += `
-            <text x="175" y="42" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">ROLIDO TRONCO + TIRÓN IP68</text>
+            <text x="18" y="64" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">ROLIDO TRONCO + TIRÓN IP68</text>
             <!-- Línea de agua -->
             <line x1="30" y1="128" x2="330" y2="128" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.6" />
             <!-- Eje de hombros rotando -->
@@ -3088,7 +3104,7 @@
           filename: `kinemashield_reporte_kpi.csv`
         });
       } else {
-        const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+        const blob = new Blob([`\uFEFF` + csv], { type: `text/csv;charset=utf-8;` });
         const url = URL.createObjectURL(blob);
         const link = document.createElement(`a`);
         link.href = url;
@@ -3125,7 +3141,16 @@
       appState.contadorEstado = { verde: 1, amarillo: 0, rojo: 0 };
       appState.totalAlertas = 0;
       appState.ultimoEstadoHaptico = `verde`;
+      appState.ultimoDisparoHapticoTs = 0;
+      appState.calibracionOffset = { beta: 0, gamma: 0, alpha: 0 };
+      appState.ultimoEventoHapticoTexto = `En espera de desviación articular.`;
       appState.historialSeries = [];
+
+      const badge = document.getElementById(`calib-offset-badge`);
+      if (badge) badge.textContent = `Offset: 0.0°`;
+      const banner = document.getElementById(`haptic-log-banner`);
+      if (banner) banner.innerHTML = `<span><strong>Último evento háptico:</strong> En espera de desviación articular.</span>`;
+
       cargarValoresPorDefectoPerfil();
       construirControlesDeslizantes();
       renderizarTablaSeries();
@@ -3176,12 +3201,40 @@
           if (saved.articulacion && DEPORTES[appState.deporte].articulaciones[saved.articulacion]) appState.articulacion = saved.articulacion;
           if (typeof saved.hapticaActiva === `boolean`) appState.hapticaActiva = saved.hapticaActiva;
           if (typeof saved.filtro12HzActivo === `boolean`) appState.filtro12HzActivo = saved.filtro12HzActivo;
-          if (saved.valoresIndividuales) appState.valoresIndividuales = saved.valoresIndividuales;
-          if (Array.isArray(saved.valoresCompuestos) && saved.valoresCompuestos.length === 3) appState.valoresCompuestos = saved.valoresCompuestos;
-          if (saved.contadorEstado) appState.contadorEstado = saved.contadorEstado;
-          if (typeof saved.totalAlertas === `number`) appState.totalAlertas = saved.totalAlertas;
-          if (typeof saved.picoMaximo === `number`) appState.picoMaximo = saved.picoMaximo;
-          if (Array.isArray(saved.historialSeries)) appState.historialSeries = saved.historialSeries;
+
+          cargarValoresPorDefectoPerfil();
+
+          if (saved.valoresIndividuales && typeof saved.valoresIndividuales === `object`) {
+            const art = DEPORTES[appState.deporte].articulaciones[appState.articulacion];
+            const p = Number(saved.valoresIndividuales.primario);
+            const s = Number(saved.valoresIndividuales.secundario);
+            if (Number.isFinite(p)) appState.valoresIndividuales.primario = Math.max(art.primario.min, Math.min(art.primario.max, p));
+            if (Number.isFinite(s)) appState.valoresIndividuales.secundario = Math.max(art.secundario.min, Math.min(art.secundario.max, s));
+          }
+          if (Array.isArray(saved.valoresCompuestos) && saved.valoresCompuestos.length === 3) {
+            const chs = DEPORTES[appState.deporte].compuesto.canales;
+            appState.valoresCompuestos = chs.map(function(ch, idx) {
+              const v = Number(saved.valoresCompuestos[idx]);
+              return Number.isFinite(v) ? Math.max(ch.min, Math.min(ch.max, v)) : ch.valorInicial;
+            });
+          }
+          if (saved.contadorEstado && typeof saved.contadorEstado === `object`) {
+            const v = Number(saved.contadorEstado.verde);
+            const a = Number(saved.contadorEstado.amarillo);
+            const r = Number(saved.contadorEstado.rojo);
+            appState.contadorEstado = {
+              verde: Number.isFinite(v) && v >= 0 ? v : 1,
+              amarillo: Number.isFinite(a) && a >= 0 ? a : 0,
+              rojo: Number.isFinite(r) && r >= 0 ? r : 0
+            };
+          }
+          if (Number.isFinite(saved.totalAlertas) && saved.totalAlertas >= 0) appState.totalAlertas = saved.totalAlertas;
+          if (Number.isFinite(saved.picoMaximo)) appState.picoMaximo = saved.picoMaximo;
+          if (Array.isArray(saved.historialSeries)) {
+            appState.historialSeries = saved.historialSeries.filter(function(item) {
+              return item && typeof item === `object` && typeof item.hora === `string` && typeof item.estado === `string`;
+            });
+          }
         }
       } catch (e) {
         // Continuar con valores por defecto
