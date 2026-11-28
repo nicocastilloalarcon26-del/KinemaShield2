@@ -1077,8 +1077,8 @@
             </div>
 
             <div class="mount-guide" id="mount-recommendation-box">
-              <div><strong>Zona recomendada:</strong> <span id="mount-segment-name">Tibia proximal (cara antero-lateral)</span></div>
-              <div id="mount-instruction-text">Colócalo 3 cm debajo de la rótula sin cubrir la articulación; pantalla al frente y puerto USB hacia el tobillo.</div>
+              <div><strong>Punto único de contacto:</strong> <span id="mount-segment-name">Cara antero-interna de la tibia (bajo la rodilla)</span></div>
+              <div id="mount-instruction-text">Fija el celular en la cara plana antero-interna de la espinilla justo debajo de la rodilla (hueso cerca de la piel) y pulsa Cero 0°.</div>
               <div><strong>Postura Cero 0°:</strong> <span id="mount-zero-posture">De pie con rodilla recta y pie alineado (0°).</span></div>
             </div>
 
@@ -1247,7 +1247,7 @@
           <span class="data-label">Electrónica Edge &amp; Háptica</span>
           <h3 class="sub-title">Cómputo en el Borde ≤ 120 ms</h3>
           <ul class="spec-list">
-            <li><strong>Sensórica:</strong> IMU de 6 ejes ≥ 100 Hz (margen de error ≤ ±1.5°) + referencia dual en natación (esternón vs. extremidad).</li>
+            <li><strong>Sensórica:</strong> 1 sensor IMU de 6 ejes ≥ 100 Hz (margen de error ≤ ±1.5°) en punto anatómico único de bajo artefacto muscular.</li>
             <li><strong>Actuador háptico:</strong> Micromotor ERM tipo moneda sellado con disparo en piel ≤ 120 ms y enlace BLE hacia la app.</li>
             <li><strong>Procesamiento acuático:</strong> Filtro pasa-bajos Kalman/Butterworth (10–15 Hz) e índice de fatiga por ciclos (&gt; 15 brazadas).</li>
           </ul>
@@ -1308,8 +1308,8 @@
             primario: { id: `flexion`, label: `Flexión y extensión articular`, unidad: `°`, min: -15, max: 150, valorInicial: 45, neutro: 0, plano: `sagital` },
             secundario: { id: `valgo`, label: `Valgo medial del codo`, unidad: `°`, min: 0, max: 28, valorInicial: 6, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `15°–135° (ext. 0°–5°) · Valgo < 15°` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `-10°–15° o > 135° · Valgo 12°–15°` },
+              { etiqueta: `Verde (Seguro)`, texto: `0°–135° flexión · Valgo < 12°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `-10°–0° o > 135° · Valgo 12°–15°` },
               { etiqueta: `Rojo (Riesgo)`, texto: `Hiperextensión > 10° (< -10°) o Valgo > 15°` }
             ],
             evaluar: function(p, s) {
@@ -1330,7 +1330,7 @@
               return {
                 estado: `verde`,
                 titulo: `Verde · Zona Segura`,
-                guia: `Flexión (0°–135°) y alineación medial dentro de parámetros funcionales seguros.`
+                guia: `Flexión desde 0° (0°–135°) y alineación medial dentro de parámetros funcionales seguros.`
               };
             }
           },
@@ -1367,69 +1367,69 @@
           },
           tobillo: {
             nombre: `Tobillo`,
-            primario: { id: `dorsiflexion`, label: `Dorsiflexión en apoyo`, unidad: `°`, min: -25, max: 35, valorInicial: 18, neutro: 0, plano: `sagital` },
+            primario: { id: `dorsiflexion`, label: `Dorsiflexión / Flexión plantar`, unidad: `°`, min: -55, max: 40, valorInicial: 18, neutro: 0, plano: `sagital` },
             secundario: { id: `inversion`, label: `Inversión lateral en caída`, unidad: `°`, min: 0, max: 38, valorInicial: 7, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Dorsiflexión ≥ 15° · Inversión < 15°` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `Dorsiflexión 10°–15° · Inversión 15°–25°` },
-              { etiqueta: `Rojo (Riesgo)`, texto: `Dorsiflexión < 10° o Inversión > 25°` }
+              { etiqueta: `Verde (Seguro)`, texto: `0°–30° dorsiflexión · Inversión < 15°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `-45°–0° o > 30° · Inversión 15°–25°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Plantar forzada < -45° o Inversión > 25°` }
             ],
             evaluar: function(p, s) {
-              if (p < 10 || s > 25) {
+              if (p < -45 || s > 25) {
                 return {
                   estado: `rojo`,
                   titulo: `Rojo · Alerta Tobillo / Transferencia`,
-                  guia: `Inversión > 25° (riesgo esguince PAA) o dorsiflexión < 10° que transfiere impacto directo hacia la rodilla.`
+                  guia: `Inversión > 25° (riesgo esguince PAA) o flexión plantar forzada < -45° soportando carga.`
                 };
               }
-              if (p < 15 || s >= 15) {
+              if (p < 0 || p > 30 || s >= 15) {
                 return {
                   estado: `amarillo`,
-                  titulo: `Amarillo · Movilidad Reducida`,
-                  guia: `Dorsiflexión limitada o inversión moderada. Vigilar estabilidad sobre grama o superficie irregular.`
+                  titulo: `Amarillo · Movilidad / Apoyo Límite`,
+                  guia: `Tobillo fuera de rango neutro–dorsiflexión (0°–30°) o inversión moderada (15°–25°).`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Zona Segura`,
-                guia: `Buena amortiguación tibiotarsiana y estabilidad lateral.`
+                guia: `Desde 0° neutro hasta 30° de dorsiflexión con estabilidad lateral (< 15°).`
               };
             }
           }
         },
         compuesto: {
           titulo: `Patrón Compuesto — Aterrizaje y Carga Axial (Rodilla + Tobillo + Asimetría)`,
-          descripcion: `Evalúa absorción elástica acoplada en saltos y sentadilla bajo carga.`,
+          descripcion: `Evalúa absorción elástica acoplada en saltos y sentadilla bajo carga desde 0°.`,
           canales: [
-            { id: `flexRodilla`, label: `Rodilla: Flexión en aterrizaje`, unidad: `°`, min: 0, max: 140, valorInicial: 62, neutro: 0, plano: `sagital` },
+            { id: `flexRodilla`, label: `Rodilla: Flexión en aterrizaje`, unidad: `°`, min: -10, max: 140, valorInicial: 62, neutro: 0, plano: `sagital` },
             { id: `valgoRodilla`, label: `Rodilla: Valgo dinámico frontal`, unidad: `°`, min: 0, max: 25, valorInicial: 4, neutro: 0, plano: `frontal` },
-            { id: `dorsiTobillo`, label: `Tobillo: Dorsiflexión de apoyo`, unidad: `°`, min: 0, max: 35, valorInicial: 19, neutro: 0, plano: `sagital`, escalaImu: 0.35 }
+            { id: `dorsiTobillo`, label: `Tobillo: Dorsiflexión de apoyo`, unidad: `°`, min: -10, max: 40, valorInicial: 19, neutro: 0, plano: `sagital`, escalaImu: 0.35 }
           ],
           umbrales: [
-            { etiqueta: `Verde (Seguro)`, texto: `Flex. Rodilla 45°–120° + Valgo < 8° + Dorsi ≥ 15°` },
-            { etiqueta: `Amarillo (Precaución)`, texto: `Flex. 25°–45° / > 120° o Valgo 8°–12° o Dorsi 10°–15°` },
-            { etiqueta: `Rojo (Riesgo)`, texto: `Flex. < 25°, (Flex. < 30° + Valgo > 10°), Valgo > 12° o Dorsi < 10°` }
+            { etiqueta: `Verde (Seguro)`, texto: `Flex. Rodilla 0°–120° + Valgo < 8° + Dorsi 0°–30°` },
+            { etiqueta: `Amarillo (Precaución)`, texto: `Flex. > 120° / < 0° o Valgo 8°–12° o Dorsi > 30° / < 0°` },
+            { etiqueta: `Rojo (Riesgo)`, texto: `Hiperext. < -5°, Valgo > 12° o (Flex. < 35° + Valgo > 10°)` }
           ],
           evaluar: function(v) {
             const f = v[0], val = v[1], dor = v[2];
-            if ((f < 30 && val > 10) || val > 12 || dor < 10 || f < 25) {
+            if ((f < 35 && val > 10) || val > 12 || f < -5 || dor < -10) {
               return {
                 estado: `rojo`,
                 titulo: `Rojo · Aterrizaje Rígido Acoplado`,
-                guia: `Acoplamiento de baja flexión (${f.toFixed(0)}°), valgo (${val.toFixed(0)}°) o dorsiflexión insuficiente (${dor.toFixed(0)}°). Transfiere impacto al tendón rotuliano y LCA.`
+                guia: `Hiperextensión o acoplamiento de baja flexión (${f.toFixed(0)}°) con valgo (${val.toFixed(0)}°). Transfiere impacto al tendón rotuliano y LCA.`
               };
             }
-            if (f < 45 || f > 120 || val >= 8 || dor < 15) {
+            if (f < 0 || f > 120 || val >= 8 || dor < 0 || dor > 30) {
               return {
                 estado: `amarillo`,
                 titulo: `Amarillo · Desajuste de Absorción`,
-                guia: `Uno o más segmentos fuera de zona óptima. Instruir flexión simultánea de cadera, rodilla y tobillo.`
+                guia: `Uno o más segmentos fuera de zona segura (0°–120° rodilla, valgo < 8°, dorsi 0°–30°).`
               };
             }
             return {
               estado: `verde`,
               titulo: `Verde · Cadena Cinética Balanceada`,
-              guia: `Absorción elástica sincronizada en rodilla y tobillo con alineación frontal neutra.`
+              guia: `Absorción elástica segura desde 0° en rodilla y tobillo con alineación frontal neutra.`
             };
           }
         }
@@ -1475,10 +1475,10 @@
           codo: {
             nombre: `Codo`,
             primario: { id: `valgo`, label: `Valgo medial en aceleración`, unidad: `°`, min: 0, max: 30, valorInicial: 9, neutro: 0, plano: `frontal` },
-            secundario: { id: `flexion`, label: `Flexión en aceleración / al soltar`, unidad: `°`, min: -10, max: 130, valorInicial: 92, neutro: 0, plano: `sagital` },
+            secundario: { id: `flexion`, label: `Flexión en aceleración / al soltar`, unidad: `°`, min: -12, max: 130, valorInicial: 92, neutro: 0, plano: `sagital` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Valgo < 15° · Flexión 85°–100° (5°–15° al soltar)` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `Valgo 12°–15° · Flexión -5°–85° o > 100°` },
+              { etiqueta: `Verde (Seguro)`, texto: `Valgo < 12° · Flexión 0°–105°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Valgo 12°–15° · Flexión -5°–0° o > 105°` },
               { etiqueta: `Rojo (Riesgo)`, texto: `Valgo > 15° (UCL) o Hiperextensión > 5° (< -5°)` }
             ],
             evaluar: function(p, s) {
@@ -1489,116 +1489,116 @@
                   guia: `Valgo medial > 15° a máxima velocidad o hiperextensión > 5° al soltar. Riesgo crítico en ligamento colateral cubital.`
                 };
               }
-              if (p >= 12 || s < 85 || s > 105) {
+              if (p >= 12 || s < 0 || s > 105) {
                 return {
                   estado: `amarillo`,
                   titulo: `Amarillo · Carga Medial Elevada`,
-                  guia: `Flexión fuera de ventana de aceleración (85°–100°) o valgo en 12°–15°. Monitorear conteo de lanzamientos.`
+                  guia: `Flexión fuera de ventana segura (0°–105°) o valgo en 12°–15°. Monitorear conteo de lanzamientos.`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Mecánica de Codo Segura`,
-                guia: `Valgo medial controlado (< 15°) y flexión óptima (85°–100°).`
+                guia: `Valgo medial controlado (< 12°) y flexión segura desde 0° (0°–105°).`
               };
             }
           },
           rodilla: {
             nombre: `Rodilla (Pierna de Apoyo)`,
-            primario: { id: `flexion`, label: `Flexión pierna delantera (apoyo)`, unidad: `°`, min: 0, max: 90, valorInicial: 42, neutro: 0, plano: `sagital` },
+            primario: { id: `flexion`, label: `Flexión pierna delantera (apoyo)`, unidad: `°`, min: -10, max: 90, valorInicial: 42, neutro: 0, plano: `sagital` },
             secundario: { id: `valgo`, label: `Valgo en frenado de zancada`, unidad: `°`, min: 0, max: 22, valorInicial: 5, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Flexión 35° – 50° · Valgo < 8°` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `Flexión 20°–35° o > 50° · Valgo 8°–10°` },
-              { etiqueta: `Rojo (Riesgo)`, texto: `Flexión < 20° (rígida) o Valgo > 10°` }
+              { etiqueta: `Verde (Seguro)`, texto: `Flexión 0° – 50° · Valgo < 8°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Flexión -5°–0° o 50°–65° · Valgo 8°–10°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Hiperextensión < -5°, Flex. > 65° o Valgo > 10°` }
             ],
             evaluar: function(p, s) {
-              if (p < 20 || s > 10) {
+              if (p < -5 || p > 65 || s > 10) {
                 return {
                   estado: `rojo`,
                   titulo: `Rojo · Bloqueo Deficiente de Apoyo`,
-                  guia: `Pierna delantera demasiado rígida (< 20°) o colapso en valgo > 10° al plantar el pie.`
+                  guia: `Hiperextensión (< -5°), flexión excesiva (> 65°) o colapso en valgo > 10° al plantar el pie.`
                 };
               }
-              if (p < 35 || p > 50 || s >= 8) {
+              if (p < 0 || p > 50 || s >= 8) {
                 return {
                   estado: `amarillo`,
                   titulo: `Amarillo · Base Inestable`,
-                  guia: `Zancada con flexión fuera de 35°–50°. Fomentar frenado estable del cuádriceps en el apoyo.`
+                  guia: `Zancada con flexión fuera de 0°–50° o valgo 8°–10°. Fomentar frenado estable del cuádriceps.`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Transferencia Cinética Óptima`,
-                guia: `Pierna delantera estable en 35°–50° para transferir energía al tronco.`
+                guia: `Pierna delantera estable desde 0° hasta 50° para transferir energía al tronco.`
               };
             }
           },
           tobillo: {
             nombre: `Tobillo`,
-            primario: { id: `dorsiflexion`, label: `Dorsiflexión pie delantero`, unidad: `°`, min: -10, max: 35, valorInicial: 18, neutro: 0, plano: `sagital` },
+            primario: { id: `dorsiflexion`, label: `Dorsiflexión pie delantero`, unidad: `°`, min: -35, max: 40, valorInicial: 18, neutro: 0, plano: `sagital` },
             secundario: { id: `inversion`, label: `Inversión pie trasero (pivote)`, unidad: `°`, min: 0, max: 35, valorInicial: 8, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Dorsiflexión 15°–25° · Inversión < 20°` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `Dorsiflexión 10°–15° / > 25° · Inversión 20°–25°` },
-              { etiqueta: `Rojo (Riesgo)`, texto: `Dorsiflexión < 10° o Inversión > 25°` }
+              { etiqueta: `Verde (Seguro)`, texto: `Dorsiflexión 0°–25° · Inversión < 20°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Dorsiflexión -25°–0° / > 25° · Inversión 20°–25°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Plantar forzada < -25°, > 32° o Inversión > 25°` }
             ],
             evaluar: function(p, s) {
-              if (p < 10 || s > 25) {
+              if (p < -25 || p > 32 || s > 25) {
                 return {
                   estado: `rojo`,
                   titulo: `Rojo · Inestabilidad en Montículo`,
-                  guia: `Inversión > 25° al arrastrar el pie trasero o dorsiflexión < 10° al plantar el pie delantero.`
+                  guia: `Inversión > 25° al arrastrar el pie trasero o dorsiflexión/plantar forzada fuera de rango.`
                 };
               }
-              if (p < 15 || p > 25 || s >= 20) {
+              if (p < 0 || p > 25 || s >= 20) {
                 return {
                   estado: `amarillo`,
                   titulo: `Amarillo · Apoyo Restringido`,
-                  guia: `Ligera restricción tibiotarsiana o inversión cercana al límite en el pivote.`
+                  guia: `Ligera restricción tibiotarsiana o inversión cercana al límite (20°–25°) en el pivote.`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Anclaje Seguro`,
-                guia: `Anclaje firme del pie de apoyo (15°–25° dorsiflexión, inversión < 20°).`
+                guia: `Anclaje firme desde 0° hasta 25° de dorsiflexión con inversión < 20°.`
               };
             }
           }
         },
         compuesto: {
           titulo: `Patrón Compuesto — Cadena de Lanzamiento (Hombro + Codo + Rodilla)`,
-          descripcion: `Correlaciona el armado del brazo de lanzar con el bloqueo de la pierna delantera.`,
+          descripcion: `Correlaciona el armado del brazo de lanzar con el bloqueo de la pierna delantera desde 0°.`,
           canales: [
             { id: `rotHombro`, label: `Hombro: Rotación externa máxima`, unidad: `°`, min: 0, max: 160, valorInicial: 118, neutro: 0, plano: `axial` },
             { id: `valgoCodo`, label: `Codo: Valgo medial en aceleración`, unidad: `°`, min: 0, max: 30, valorInicial: 10, neutro: 0, plano: `frontal` },
-            { id: `flexRodilla`, label: `Rodilla apoyo: Flexión en foot strike`, unidad: `°`, min: 0, max: 80, valorInicial: 42, neutro: 0, plano: `sagital` }
+            { id: `flexRodilla`, label: `Rodilla apoyo: Flexión en foot strike`, unidad: `°`, min: -10, max: 80, valorInicial: 42, neutro: 0, plano: `sagital` }
           ],
           umbrales: [
-            { etiqueta: `Verde (Seguro)`, texto: `Hombro ≤ 130° + Valgo Codo < 12° + Rodilla 35°–52°` },
-            { etiqueta: `Amarillo (Precaución)`, texto: `Hombro 130°–135° o Valgo 12°–15° o Rodilla 20°–35° / > 52°` },
-            { etiqueta: `Rojo (Riesgo)`, texto: `Hombro > 135° o Valgo > 15° o Rodilla < 20°` }
+            { etiqueta: `Verde (Seguro)`, texto: `Hombro 0°–130° + Valgo Codo < 12° + Rodilla 0°–52°` },
+            { etiqueta: `Amarillo (Precaución)`, texto: `Hombro 130°–135° o Valgo 12°–15° o Rodilla 52°–65° / < 0°` },
+            { etiqueta: `Rojo (Riesgo)`, texto: `Hombro > 135° o Valgo > 15° o Rodilla > 65° / < -5°` }
           ],
           evaluar: function(v) {
             const h = v[0], c = v[1], r = v[2];
-            if (h > 135 || c > 15 || r < 20) {
+            if (h > 135 || c > 15 || r > 65 || r < -5) {
               return {
                 estado: `rojo`,
                 titulo: `Rojo · Desacople en Cadena de Lanzamiento`,
-                guia: `Sobrecarga combinada: Rot. Hombro (${h.toFixed(0)}°), Valgo Codo (${c.toFixed(0)}°) o pierna de apoyo rígida (${r.toFixed(0)}°). Riesgo acumulado en UCL y labrum.`
+                guia: `Sobrecarga combinada: Rot. Hombro (${h.toFixed(0)}°), Valgo Codo (${c.toFixed(0)}°) o rodilla de apoyo (${r.toFixed(0)}°). Riesgo acumulado en UCL y labrum.`
               };
             }
-            if (h > 130 || c >= 12 || r < 35 || r > 52) {
+            if (h > 130 || c >= 12 || r < 0 || r > 52) {
               return {
                 estado: `amarillo`,
                 titulo: `Amarillo · Compensación por Fatiga`,
-                guia: `Inicio de pérdida en el bloqueo de la pierna delantera o aumento de valgo en el codo. Considerar pausa técnica.`
+                guia: `Inicio de desviación en la pierna delantera o aumento de valgo en el codo. Considerar pausa técnica.`
               };
             }
             return {
               estado: `verde`,
               titulo: `Verde · Lanzamiento Sincronizado`,
-              guia: `Cadena cinética fluida desde pierna de apoyo hasta liberación del balón.`
+              guia: `Cadena cinética fluida y segura desde 0° hasta la liberación del balón.`
             };
           }
         }
@@ -1612,32 +1612,32 @@
         articulaciones: {
           rodilla: {
             nombre: `Rodilla`,
-            primario: { id: `flexion`, label: `Flexión al aterrizar / frenado`, unidad: `°`, min: 0, max: 120, valorInicial: 52, neutro: 0, plano: `sagital` },
+            primario: { id: `flexion`, label: `Flexión al aterrizar / frenado`, unidad: `°`, min: -10, max: 120, valorInicial: 52, neutro: 0, plano: `sagital` },
             secundario: { id: `valgo`, label: `Valgo dinámico + pivote`, unidad: `°`, min: 0, max: 25, valorInicial: 5, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Flexión 45°–90° · Valgo < 8°` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `Flexión 30°–45° / > 90° · Valgo 8°–12°` },
-              { etiqueta: `Rojo (Riesgo)`, texto: `Caída rígida < 30°, Valgo > 14° o (Flex. < 35° + Valgo > 12°)` }
+              { etiqueta: `Verde (Seguro)`, texto: `Flexión 0°–90° · Valgo < 8°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Flexión -5°–0° / > 90° · Valgo 8°–12°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Hiperext. < -5°, Valgo > 14° o (Flex. < 35° + Valgo > 12°)` }
             ],
             evaluar: function(p, s) {
-              if ((p < 35 && s > 12) || s > 14 || p < 30) {
+              if ((p < 35 && s > 12) || s > 14 || p < -5) {
                 return {
                   estado: `rojo`,
                   titulo: `Rojo · Patrón Crítico de Corte (LCA)`,
-                  guia: `Caída con piernas rectas (< 30°) o combinación de baja flexión (< 35°) y valgo dinámico (> 12°). Riesgo de LCA.`
+                  guia: `Hiperextensión (< -5°) o combinación de baja flexión (< 35°) y valgo dinámico (> 12°). Riesgo de LCA.`
                 };
               }
-              if (p < 45 || p > 90 || s >= 8) {
+              if (p < 0 || p > 90 || s >= 8) {
                 return {
                   estado: `amarillo`,
                   titulo: `Amarillo · Desviación en Desaceleración`,
-                  guia: `Valgo en 8°–12° o flexión fuera de 45°–90° al aterrizar/frenar.`
+                  guia: `Valgo en 8°–12° o flexión fuera de 0°–90° al aterrizar/frenar.`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Corte Estable`,
-                guia: `Rodilla alineada (valgo < 8°) y flexión segura (45°–90°).`
+                guia: `Rodilla alineada (valgo < 8°) y flexión segura desde 0° (0°–90°).`
               };
             }
           },
@@ -1646,7 +1646,7 @@
             primario: { id: `inversion`, label: `Inversión en corte lateral`, unidad: `°`, min: 0, max: 38, valorInicial: 9, neutro: 0, plano: `frontal` },
             secundario: { id: `eversion`, label: `Eversión + rotación externa (pie fijo)`, unidad: `°`, min: 0, max: 25, valorInicial: 5, neutro: 0, plano: `axial` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Inversión < 15° · Eversión < 10°` },
+              { etiqueta: `Verde (Seguro)`, texto: `Inversión 0°–15° · Eversión 0°–10°` },
               { etiqueta: `Amarillo (Precaución)`, texto: `Inversión 15°–25° · Eversión 10°–15°` },
               { etiqueta: `Rojo (Riesgo)`, texto: `Inversión > 25° o Eversión > 15°` }
             ],
@@ -1668,7 +1668,7 @@
               return {
                 estado: `verde`,
                 titulo: `Verde · Apoyo Lateral Seguro`,
-                guia: `Tobillo estable durante desplazamientos laterales y frenado.`
+                guia: `Tobillo estable desde 0° durante desplazamientos laterales y frenado.`
               };
             }
           },
@@ -1708,8 +1708,8 @@
             primario: { id: `flexion`, label: `Flexión en apoyo tras caída`, unidad: `°`, min: -12, max: 145, valorInicial: 85, neutro: 0, plano: `sagital` },
             secundario: { id: `valgo`, label: `Estrés lateral en apoyo/caída`, unidad: `°`, min: 0, max: 25, valorInicial: 4, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `5° – 135° flexión · Valgo < 12°` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `-5°–5° o > 135° · Valgo 12°–15°` },
+              { etiqueta: `Verde (Seguro)`, texto: `0° – 135° flexión · Valgo < 12°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `-5°–0° o > 135° · Valgo 12°–15°` },
               { etiqueta: `Rojo (Riesgo)`, texto: `Hiperextensión > 5° (< -5°) o Valgo > 15°` }
             ],
             evaluar: function(p, s) {
@@ -1720,54 +1720,54 @@
                   guia: `Hiperextensión > 5° bajo el peso del cuerpo al apoyar la mano en el césped.`
                 };
               }
-              if (p < 5 || p > 135 || s >= 12) {
+              if (p < 0 || p > 135 || s >= 12) {
                 return {
                   estado: `amarillo`,
                   titulo: `Amarillo · Extensión Cercana a Tope`,
-                  guia: `Mantener ligera flexión protectora (5°–135°) al caer o amortiguar.`
+                  guia: `Mantener ligera flexión protectora (0°–135°) al caer o amortiguar.`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Apoyo / Braceo Seguro`,
-                guia: `Flexión protectora dentro de rango funcional (5°–135°).`
+                guia: `Flexión protectora dentro de rango funcional (0°–135°).`
               };
             }
           }
         },
         compuesto: {
           titulo: `Patrón Compuesto — Corte y Pivote en Fútbol (Flexión + Valgo + Rotación Tibial)`,
-          descripcion: `Acoplamiento multi-planar de rodilla y tibia durante frenados y cambios de dirección.`,
+          descripcion: `Acoplamiento multi-planar de rodilla y tibia durante frenados y cambios de dirección desde 0°.`,
           canales: [
-            { id: `flexRodilla`, label: `Rodilla: Flexión en frenado`, unidad: `°`, min: 0, max: 110, valorInicial: 48, neutro: 0, plano: `sagital` },
+            { id: `flexRodilla`, label: `Rodilla: Flexión en frenado`, unidad: `°`, min: -10, max: 110, valorInicial: 48, neutro: 0, plano: `sagital` },
             { id: `valgoRodilla`, label: `Rodilla: Valgo dinámico`, unidad: `°`, min: 0, max: 25, valorInicial: 5, neutro: 0, plano: `frontal` },
             { id: `rotTibial`, label: `Rodilla/Tibia: Rotación tibial`, unidad: `°`, min: 0, max: 24, valorInicial: 6, neutro: 0, plano: `axial` }
           ],
           umbrales: [
-            { etiqueta: `Verde (Seguro)`, texto: `Flex. ≥ 40° + Valgo < 8° + Rotación < 10°` },
-            { etiqueta: `Amarillo (Precaución)`, texto: `Flex. < 40° o Valgo 8°–14° o Rot. ≥ 10°` },
-            { etiqueta: `Rojo (Riesgo LCA)`, texto: `Flex. < 35° + Valgo > 12° + Rot. > 12° (o Flex. < 25° + Valgo > 10°)` }
+            { etiqueta: `Verde (Seguro)`, texto: `Flex. 0°–90° + Valgo < 8° + Rotación < 10°` },
+            { etiqueta: `Amarillo (Precaución)`, texto: `Flex. > 90° / < 0° o Valgo 8°–14° o Rot. ≥ 10°` },
+            { etiqueta: `Rojo (Riesgo LCA)`, texto: `Flex. < 35° + Valgo > 12° + Rot. > 12° (o Hiperext. < -5°)` }
           ],
           evaluar: function(v) {
             const f = v[0], val = v[1], rot = v[2];
-            if ((f < 35 && val > 12 && rot > 12) || (val > 14 && rot > 12) || (f < 25 && val > 10)) {
+            if ((f < 35 && val > 12 && rot > 12) || (val > 14 && rot > 12) || (f < 25 && val > 10) || f < -5) {
               return {
                 estado: `rojo`,
                 titulo: `Rojo · Mecanismo Compuesto LCA`,
-                guia: `Acoplamiento de alto riesgo: Flexión ${f.toFixed(0)}° (< 35°) + Valgo ${val.toFixed(0)}° (> 12°) + Rotación tibial ${rot.toFixed(0)}° (> 12°). Desaceleración insegura sin contacto.`
+                guia: `Acoplamiento de alto riesgo: Flexión ${f.toFixed(0)}° + Valgo ${val.toFixed(0)}° (> 12°) + Rotación tibial ${rot.toFixed(0)}° (> 12°). Desaceleración insegura.`
               };
             }
-            if (f < 40 || val >= 8 || rot >= 10) {
+            if (f < 0 || f > 90 || val >= 8 || rot >= 10) {
               return {
                 estado: `amarillo`,
                 titulo: `Amarillo · Fatiga de Pivote`,
-                guia: `Desalineación moderada en el plano frontal/transversal. Reforzar control neuromuscular de glúteo medio y flexión en corte.`
+                guia: `Desalineación moderada en el plano frontal/transversal. Reforzar control neuromuscular y alineación.`
               };
             }
             return {
               estado: `verde`,
               titulo: `Verde · Pivote Seguro`,
-              guia: `Frenado con flexión ≥ 40°, valgo < 8° y rotación tibial controlada (< 10°).`
+              guia: `Frenado seguro desde 0° (0°–90°), valgo < 8° y rotación tibial controlada (< 10°).`
             };
           }
         }
@@ -1775,7 +1775,7 @@
 
       natacion: {
         nombre: `Natación IP68`,
-        subtitulo: `Cadenas cinéticas abiertas acuáticas · Filtro Kalman 12 Hz · IMU Dual Esternón/Brazo`,
+        subtitulo: `Cadenas cinéticas abiertas acuáticas · Filtro Kalman 12 Hz · 1 Sensor Estanco IP68`,
         filtroLabel: `Filtro Kalman 12 Hz (IP68)`,
         esAcuatico: true,
         articulaciones: {
@@ -1784,7 +1784,7 @@
             primario: { id: `elevacion`, label: `Abducción / Elevación relativa`, unidad: `°`, min: 0, max: 185, valorInicial: 105, neutro: 0, plano: `sagital` },
             secundario: { id: `cruce`, label: `Aducción horizontal (cruce línea media)`, unidad: `°`, min: 0, max: 30, valorInicial: 5, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Elevación 85°–120° (≤ 160°) · Cruce < 10°` },
+              { etiqueta: `Verde (Seguro)`, texto: `Elevación 0°–160° · Cruce < 10°` },
               { etiqueta: `Amarillo (Precaución)`, texto: `160°–170° o cruce 10°–15° (> 15 ciclos alerta)` },
               { etiqueta: `Rojo (Riesgo)`, texto: `> 170° o cruce > 15° (Hombro de nadador)` }
             ],
@@ -1806,38 +1806,38 @@
               return {
                 estado: `verde`,
                 titulo: `Verde · Entrada Hidrodinámica Segura`,
-                guia: `Alineación de hombro dentro de eje escapular sin cruce excesivo (< 10°).`
+                guia: `Alineación de hombro dentro de eje escapular desde 0° sin cruce excesivo (< 10°).`
               };
             }
           },
           codo: {
             nombre: `Codo (Fase de Tirón)`,
-            primario: { id: `flexionTiron`, label: `Flexión en agarre y tirón (Codo Alto)`, unidad: `°`, min: 45, max: 145, valorInicial: 102, neutro: 90, plano: `sagital` },
+            primario: { id: `flexionTiron`, label: `Flexión en agarre y tirón (Codo Alto)`, unidad: `°`, min: 0, max: 145, valorInicial: 98, neutro: 0, plano: `sagital` },
             secundario: { id: `asimetria`, label: `Asimetría bilateral izq/der`, unidad: `%`, min: 0, max: 25, valorInicial: 4, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Codo Alto 90°–120° · Asimetría < 10%` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `80°–90° o 120°–130° · Asimetría 10%–12%` },
-              { etiqueta: `Rojo (Riesgo)`, texto: `Codo caído < 80°, > 130° o Asimetría > 12%` }
+              { etiqueta: `Verde (Seguro)`, texto: `Flexión 0°–120° (Codo Alto) · Asimetría < 10%` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Flexión 120°–130° · Asimetría 10%–12%` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Flexión > 130° o Asimetría > 12%` }
             ],
             evaluar: function(p, s) {
-              if (p < 80 || p > 130 || s > 12) {
+              if (p > 130 || s > 12) {
                 return {
                   estado: `rojo`,
-                  titulo: `Rojo · Codo Caído / Sobrecarga`,
-                  guia: `Flexión < 80° ("codo caído") o > 130° en tirón, o asimetría > 12%. Sobrecarga bíceps y hombro.`
+                  titulo: `Rojo · Sobrecarga en Tirón`,
+                  guia: `Flexión > 130° en tirón o asimetría > 12%. Sobrecarga en bíceps y hombro.`
                 };
               }
-              if (p < 90 || p > 120 || s >= 10) {
+              if (p > 120 || s >= 10) {
                 return {
                   estado: `amarillo`,
                   titulo: `Amarillo · Fatiga de Tirón`,
-                  guia: `Codo saliendo de ventana óptima (90°–120°). Corregir agarre vertical temprano.`
+                  guia: `Codo saliendo de ventana segura (0°–120°) o asimetría 10%–12%. Corregir agarre vertical.`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Codo Alto Óptimo`,
-                guia: `Tracción hidrodinámica eficaz (90°–120°) y simetría < 10%.`
+                guia: `Tracción hidrodinámica segura desde 0° hasta 120° y simetría < 10%.`
               };
             }
           },
@@ -1846,8 +1846,8 @@
             primario: { id: `flexionBatido`, label: `Flexión en batido (Crol/Mariposa)`, unidad: `°`, min: 0, max: 140, valorInicial: 32, neutro: 0, plano: `sagital` },
             secundario: { id: `valgoBraza`, label: `Valgo en patada de pecho (Braza)`, unidad: `°`, min: 0, max: 25, valorInicial: 5, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Batido 20°–45° · Valgo braza < 10°` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `Batido 45°–55° / < 20° · Valgo 10°–12°` },
+              { etiqueta: `Verde (Seguro)`, texto: `Batido 0°–45° · Valgo braza < 10°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Batido 45°–55° · Valgo 10°–12°` },
               { etiqueta: `Rojo (Riesgo)`, texto: `Pateo bicicleta > 55° o Valgo > 12° (Rodilla de bracista)` }
             ],
             evaluar: function(p, s) {
@@ -1858,87 +1858,87 @@
                   guia: `Valgo > 12° en patada de pecho o flexión > 55° ("pateo de bicicleta"). Sobrecarga en LCM y rótula.`
                 };
               }
-              if (s >= 10 || p < 20 || p > 45) {
+              if (s >= 10 || p > 45) {
                 return {
                   estado: `amarillo`,
                   titulo: `Amarillo · Valgo / Flexión Moderada`,
-                  guia: `Flexión fuera de 20°–45° en batido o apertura valgo 10°–12° en braza.`
+                  guia: `Flexión en batido 45°–55° o apertura valgo 10°–12° en braza.`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Patada Simétrica Segura`,
-                guia: `Batido hidrodinámico (20°–45°) y valgo controlado (< 10°).`
+                guia: `Batido hidrodinámico desde 0° (0°–45°) y valgo controlado (< 10°).`
               };
             }
           },
           tobillo: {
             nombre: `Tobillo (Batido / Braza)`,
-            primario: { id: `flexPlantar`, label: `Flexión plantar en batido`, unidad: `°`, min: 0, max: 85, valorInicial: 55, neutro: 0, plano: `sagital` },
+            primario: { id: `flexPlantar`, label: `Flexión plantar en batido`, unidad: `°`, min: 0, max: 90, valorInicial: 55, neutro: 0, plano: `sagital` },
             secundario: { id: `eversion`, label: `Eversión en patada de pecho`, unidad: `°`, min: 0, max: 30, valorInicial: 8, neutro: 0, plano: `frontal` },
             umbrales: [
-              { etiqueta: `Verde (Seguro)`, texto: `Flex. plantar 45°–70° · Eversión < 15°` },
-              { etiqueta: `Amarillo (Precaución)`, texto: `Flex. plantar 40°–45° / > 70° · Eversión 15°–20°` },
-              { etiqueta: `Rojo (Riesgo)`, texto: `Tobillo rígido < 40° o Eversión > 20°` }
+              { etiqueta: `Verde (Seguro)`, texto: `Flex. plantar 0°–70° · Eversión < 15°` },
+              { etiqueta: `Amarillo (Precaución)`, texto: `Flex. plantar 70°–78° · Eversión 15°–20°` },
+              { etiqueta: `Rojo (Riesgo)`, texto: `Hiperflexión plantar > 78° o Eversión > 20°` }
             ],
             evaluar: function(p, s) {
-              if (p < 40 || s > 20) {
+              if (p > 78 || s > 20) {
                 return {
                   estado: `rojo`,
-                  titulo: `Rojo · Tobillo Rígido / Torsión Braza`,
-                  guia: `Flexión plantar < 40° (sobrecarga tendones extensores) o eversión > 20° (transmite torsión valgo a rodilla).`
+                  titulo: `Rojo · Torsión Braza / Hiperflexión`,
+                  guia: `Hiperflexión plantar > 78° o eversión > 20° (transmite torsión valgo a rodilla).`
                 };
               }
-              if (p < 45 || p > 70 || s >= 15) {
+              if (p > 70 || s >= 15) {
                 return {
                   estado: `amarillo`,
                   titulo: `Amarillo · Tensión Tibiotarsiana`,
-                  guia: `Flexión plantar fuera de 45°–70° o eversión en 15°–20°.`
+                  guia: `Flexión plantar > 70° o eversión en 15°–20°.`
                 };
               }
               return {
                 estado: `verde`,
                 titulo: `Verde · Acoplamiento Acuático Seguro`,
-                guia: `Flexión plantar en batido óptima (45°–70°) y eversión < 15°.`
+                guia: `Flexión plantar segura desde 0° (0°–70°) y eversión < 15°.`
               };
             }
           }
         },
         compuesto: {
-          titulo: `Patrón Compuesto — Crol/Espalda IP68 (Hombro + Codo + Rolido de Tronco)`,
-          descripcion: `Referencia relativa IMU dual (esternón vs. brazo) con índice de fatiga por volumen cíclico.`,
+          titulo: `Patrón Compuesto — Crol/Espalda IP68 (Rolido + Codo + Hombro)`,
+          descripcion: `Monitoreo cinemático acuático desde 0° con 1 sensor estanco e índice de fatiga por volumen cíclico.`,
           canales: [
-            { id: `rolidoTronco`, label: `Tronco: Rolido axial (Óptimo 35°–45°)`, unidad: `°`, min: 5, max: 60, valorInicial: 40, neutro: 0, plano: `axial` },
-            { id: `flexCodo`, label: `Codo: Flexión en tirón (Óptimo 90°–120°)`, unidad: `°`, min: 50, max: 145, valorInicial: 100, neutro: 90, plano: `sagital` },
-            { id: `elevHombro`, label: `Hombro: Elevación/Aducción relativa`, unidad: `°`, min: 60, max: 185, valorInicial: 142, neutro: 140, plano: `frontal` }
+            { id: `rolidoTronco`, label: `Tronco: Rolido axial (Óptimo 0°–50°)`, unidad: `°`, min: 0, max: 65, valorInicial: 40, neutro: 0, plano: `axial` },
+            { id: `flexCodo`, label: `Codo: Flexión en tirón (Óptimo 0°–120°)`, unidad: `°`, min: 0, max: 145, valorInicial: 100, neutro: 0, plano: `sagital` },
+            { id: `elevHombro`, label: `Hombro: Elevación/Aducción relativa`, unidad: `°`, min: 0, max: 185, valorInicial: 142, neutro: 0, plano: `frontal` }
           ],
           umbrales: [
-            { etiqueta: `Verde (Seguro)`, texto: `Rolido 35°–50° + Codo 90°–120° + Hombro ≤ 160°` },
-            { etiqueta: `Amarillo (Fatiga)`, texto: `Rolido 25°–35° / > 50° o Codo 80°–90° / 120°–130° o Hombro 160°–170°` },
-            { etiqueta: `Rojo (Riesgo)`, texto: `Rolido < 25°, Codo < 80° / > 130°, Hombro > 170° o ≥ 15 brazadas` }
+            { etiqueta: `Verde (Seguro)`, texto: `Rolido 0°–50° + Codo 0°–120° + Hombro 0°–160°` },
+            { etiqueta: `Amarillo (Fatiga)`, texto: `Rolido 50°–56° o Codo 120°–130° o Hombro 160°–170°` },
+            { etiqueta: `Rojo (Riesgo)`, texto: `Rolido > 56°, Codo > 130°, Hombro > 170° o ≥ 15 brazadas` }
           ],
           evaluar: function(v, ciclosAmarillos) {
             const rol = v[0], codo = v[1], hom = v[2];
-            if (rol < 25 || codo < 80 || codo > 130 || hom > 170 || ciclosAmarillos >= 15) {
+            if (rol > 56 || codo > 130 || hom > 170 || ciclosAmarillos >= 15) {
               return {
                 estado: `rojo`,
-                titulo: ciclosAmarillos >= 15 ? `Rojo · Fatiga Cíclica (> 15 Brazadas)` : `Rojo · Pérdida de Rolido / Codo Caído`,
+                titulo: ciclosAmarillos >= 15 ? `Rojo · Fatiga Cíclica (> 15 Brazadas)` : `Rojo · Sobrecarga Hombro / Tirón`,
                 guia: ciclosAmarillos >= 15
                   ? `Acumulación de ${ciclosAmarillos} brazadas consecutivas en zona amarilla. Alerta preventiva por fatiga neuromuscular en natación.`
-                  : `Rolido de tronco insuficiente (${rol.toFixed(0)}° < 25°), codo fuera de rango (${codo.toFixed(0)}°) o elevación > 170°. Riesgo de pinzamiento en hombro de nadador.`
+                  : `Rolido excesivo (${rol.toFixed(0)}°), codo > 130° (${codo.toFixed(0)}°) o elevación > 170°. Riesgo de pinzamiento en hombro de nadador.`
               };
             }
-            if (rol < 35 || rol > 50 || codo < 90 || codo > 120 || hom > 160) {
+            if (rol > 50 || codo > 120 || hom > 160) {
               return {
                 estado: `amarillo`,
                 titulo: `Amarillo · Degradación Técnica Inicial`,
-                guia: `Rolido fuera de 35°–50° o codo fuera de 90°–120°. El algoritmo registra ciclos consecutivos para prevenir microtraumatismo repetitivo.`
+                guia: `Rolido > 50°, codo > 120° o elevación 160°–170°. El algoritmo registra ciclos consecutivos para prevenir microtraumatismo repetitivo.`
               };
             }
             return {
               estado: `verde`,
               titulo: `Verde · Sincronía Tronco–Brazo Óptima`,
-              guia: `Rolido entre 35°–45° descarga al manguito rotador mientras el codo alto (90°–120°) mantiene propulsión.`
+              guia: `Parámetros seguros desde 0°; descarga al manguito rotador manteniendo propulsión.`
             };
           }
         }
@@ -2203,8 +2203,8 @@
       let poses;
       if (appState.modoAnalisis === `compuesto`) {
         poses = {
-          verde: [70 + 18 * onda, 4.5 + 1.5 * onda, 20 + 3 * onda],
-          amarillo: [38, 9.2, 13],
+          verde: [65 + 18 * onda, 4.5 + 1.5 * onda, 18 + 3 * onda],
+          amarillo: [125, 9.2, 13],
           rojo: [22, 14.5, 7.5]
         };
       } else if (a === `hombro`) {
@@ -2216,14 +2216,14 @@
       } else if (a === `codo`) {
         poses = {
           verde: [74 + 26 * onda, 6 + 2 * onda, 0],
-          amarillo: [10, 13, 0],
+          amarillo: [-4, 13, 0],
           rojo: [-13, 20, 0]
         };
       } else if (a === `tobillo`) {
         poses = {
-          verde: [21 + 4 * onda, 6 + 3 * onda, 0],
-          amarillo: [12, 18, 0],
-          rojo: [7, 30, 0]
+          verde: [18 + 4 * onda, 6 + 3 * onda, 0],
+          amarillo: [-15, 18, 0],
+          rojo: [-48, 30, 0]
         };
       } else {
         // rodilla por defecto (0°–120° seguro, >5° hiperextensión o >10° valgo rojo)
@@ -2487,28 +2487,28 @@
           if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 60, secundario: 4 } : (tipo === `fatiga` ? { primario: 124, secundario: 9 } : { primario: -8, secundario: 14 });
           else if (a === `hombro`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 110, secundario: 60 } : (tipo === `fatiga` ? { primario: 165, secundario: 98 } : { primario: 176, secundario: 135 });
           else if (a === `codo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 75, secundario: 6 } : (tipo === `fatiga` ? { primario: 140, secundario: 13 } : { primario: -12, secundario: 19 });
-          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 19, secundario: 6 } : (tipo === `fatiga` ? { primario: 12, secundario: 18 } : { primario: 7, secundario: 29 });
+          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 18, secundario: 6 } : (tipo === `fatiga` ? { primario: -15, secundario: 18 } : { primario: -48, secundario: 29 });
         } else if (d === `beisbol`) {
           if (a === `hombro`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 115, secundario: 10 } : (tipo === `fatiga` ? { primario: 132, secundario: 17 } : { primario: 142, secundario: 24 });
-          else if (a === `codo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 9, secundario: 92 } : (tipo === `fatiga` ? { primario: 14, secundario: 80 } : { primario: 19, secundario: -7 });
-          else if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 42, secundario: 4 } : (tipo === `fatiga` ? { primario: 28, secundario: 9 } : { primario: 16, secundario: 13 });
-          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 18, secundario: 8 } : (tipo === `fatiga` ? { primario: 12, secundario: 22 } : { primario: 8, secundario: 28 });
+          else if (a === `codo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 9, secundario: 92 } : (tipo === `fatiga` ? { primario: 14, secundario: 112 } : { primario: 19, secundario: -7 });
+          else if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 42, secundario: 4 } : (tipo === `fatiga` ? { primario: 54, secundario: 9 } : { primario: -7, secundario: 13 });
+          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 18, secundario: 8 } : (tipo === `fatiga` ? { primario: 27, secundario: 22 } : { primario: -28, secundario: 28 });
         } else if (d === `futbol`) {
-          if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 55, secundario: 5 } : (tipo === `fatiga` ? { primario: 37, secundario: 10 } : { primario: 26, secundario: 15 });
+          if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 55, secundario: 5 } : (tipo === `fatiga` ? { primario: 95, secundario: 10 } : { primario: 26, secundario: 15 });
           else if (a === `tobillo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 8, secundario: 4 } : (tipo === `fatiga` ? { primario: 19, secundario: 11 } : { primario: 29, secundario: 17 });
           else if (a === `hombro`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 90, secundario: 8 } : (tipo === `fatiga` ? { primario: 158, secundario: 17 } : { primario: 172, secundario: 24 });
-          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 85, secundario: 4 } : (tipo === `fatiga` ? { primario: 2, secundario: 13 } : { primario: -8, secundario: 18 });
+          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 85, secundario: 4 } : (tipo === `fatiga` ? { primario: -3, secundario: 13 } : { primario: -8, secundario: 18 });
         } else if (d === `natacion`) {
           if (a === `hombro`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 105, secundario: 5 } : (tipo === `fatiga` ? { primario: 163, secundario: 12 } : { primario: 175, secundario: 18 });
-          else if (a === `codo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 104, secundario: 4 } : (tipo === `fatiga` ? { primario: 84, secundario: 11 } : { primario: 74, secundario: 16 });
+          else if (a === `codo`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 98, secundario: 4 } : (tipo === `fatiga` ? { primario: 124, secundario: 11 } : { primario: 135, secundario: 16 });
           else if (a === `rodilla`) appState.valoresIndividuales = tipo === `seguro` ? { primario: 32, secundario: 5 } : (tipo === `fatiga` ? { primario: 48, secundario: 11 } : { primario: 62, secundario: 15 });
-          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 55, secundario: 8 } : (tipo === `fatiga` ? { primario: 42, secundario: 17 } : { primario: 34, secundario: 23 });
+          else appState.valoresIndividuales = tipo === `seguro` ? { primario: 55, secundario: 8 } : (tipo === `fatiga` ? { primario: 73, secundario: 17 } : { primario: 82, secundario: 23 });
         }
       } else {
-        if (d === `general`) appState.valoresCompuestos = tipo === `seguro` ? [65, 4, 19] : (tipo === `fatiga` ? [38, 9, 13] : [24, 13, 8]);
-        else if (d === `beisbol`) appState.valoresCompuestos = tipo === `seguro` ? [116, 9, 42] : (tipo === `fatiga` ? [132, 13, 28] : [142, 19, 17]);
-        else if (d === `futbol`) appState.valoresCompuestos = tipo === `seguro` ? [50, 5, 5] : (tipo === `fatiga` ? [37, 10, 11] : [27, 15, 15]);
-        else if (d === `natacion`) appState.valoresCompuestos = tipo === `seguro` ? [40, 100, 140] : (tipo === `fatiga` ? [29, 82, 162] : [21, 70, 174]);
+        if (d === `general`) appState.valoresCompuestos = tipo === `seguro` ? [65, 4, 19] : (tipo === `fatiga` ? [125, 9, 13] : [24, 13, 8]);
+        else if (d === `beisbol`) appState.valoresCompuestos = tipo === `seguro` ? [116, 9, 42] : (tipo === `fatiga` ? [132, 13, 55] : [142, 19, 68]);
+        else if (d === `futbol`) appState.valoresCompuestos = tipo === `seguro` ? [50, 5, 5] : (tipo === `fatiga` ? [95, 10, 11] : [27, 15, 15]);
+        else if (d === `natacion`) appState.valoresCompuestos = tipo === `seguro` ? [40, 100, 140] : (tipo === `fatiga` ? [52, 124, 162] : [58, 134, 174]);
       }
 
       if (tipo === `seguro`) appState.ciclosAmarillos = 0;
@@ -2729,7 +2729,18 @@
         gamma: appState.imuCrudo.gamma,
         alpha: appState.imuCrudo.alpha
       };
+      const canales = obtenerCanalesActivos();
+      const ceros = canales.map(function(c) { return c.neutro || 0; });
+      if (appState.modoAnalisis === `individual`) {
+        appState.valoresIndividuales.primario = ceros[0] ?? 0;
+        appState.valoresIndividuales.secundario = ceros[1] ?? 0;
+        sincronizarSlidersDesdeCodigo([appState.valoresIndividuales.primario, appState.valoresIndividuales.secundario]);
+      } else {
+        appState.valoresCompuestos = ceros;
+        sincronizarSlidersDesdeCodigo(ceros);
+      }
       actualizarUIColocacionSensor();
+      evaluarYRenderizar(false);
       const badge = document.getElementById(`calib-offset-badge`);
       if (badge) {
         badge.textContent = `Cero 0°: β${appState.calibracionOffset.beta.toFixed(0)}° γ${appState.calibracionOffset.gamma.toFixed(0)}°`;
