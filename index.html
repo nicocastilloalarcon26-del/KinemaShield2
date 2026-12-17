@@ -703,6 +703,83 @@
       align-items: center;
     }
 
+    /* Módulo Web Bluetooth (BLE) — Pulsera ESP32-C3 SuperMini */
+    .ble-card {
+      gap: var(--space-sm);
+    }
+    .ble-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .ble-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ble-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .ble-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .ble-step {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-xs);
+    }
+    .ble-step strong {
+      color: var(--on-surface);
+    }
+    .ble-step-num {
+      font-family: var(--font-label);
+      color: var(--primary);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .ble-notice {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      min-height: 2.3em;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .ble-notice[data-tone="ok"] {
+      border-color: var(--sage-border);
+      color: var(--tertiary);
+    }
+    .ble-notice[data-tone="warn"] {
+      border-color: var(--amber-border);
+      color: var(--warning);
+    }
+    .ble-notice[data-tone="error"] {
+      border-color: var(--error-border);
+      color: var(--error);
+    }
+    @media (max-width: 768px) {
+      .ble-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* Haptic feedback pulse ring */
     .haptic-ring {
       opacity: 0;
@@ -900,6 +977,43 @@
         <span class="data-label" id="hil-status-text">Simulador HIL activo · Sin hardware móvil</span>
         <span class="data-label" id="hil-mount-summary" style="color: var(--on-surface-variant);">Montaje: Tibia proximal · Vertical Anterior (Der.)</span>
         <span class="data-label" id="haptic-support-banner" style="color: var(--primary);">Háptica: verificando soporte móvil...</span>
+      </div>
+
+      <!-- 4. Conexión Bluetooth Low Energy (BLE) — Pulsera KinemaShield ESP32-C3 -->
+      <div class="control-block span-12 ble-card" id="ble-connection-card">
+        <div class="ble-head">
+          <div class="ble-title-wrap">
+            <span class="data-label" style="color: var(--primary);">4. Hardware Físico ESP32-C3 SuperMini</span>
+            <h2 class="sub-title" style="font-size: 1rem;">Conexión Bluetooth (BLE) — Pulsera KinemaShield</h2>
+          </div>
+          <div class="ble-actions">
+            <span class="status-chip" id="ble-status-badge" data-state="info">Desconectado · Simulador HIL activo</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-ble-connect" onclick="alternarConexionBLE()">
+              <i data-lucide="bluetooth" aria-hidden="true"></i>
+              Conectar Pulsera (BLE)
+            </button>
+          </div>
+        </div>
+
+        <div class="ble-steps" aria-label="Guía rápida de enlace Bluetooth en 3 pasos">
+          <div class="ble-step">
+            <span class="ble-step-num">1)</span>
+            <span>Enciende la pulsera <strong>KinemaShield (ESP32-C3)</strong>.</span>
+          </div>
+          <div class="ble-step">
+            <span class="ble-step-num">2)</span>
+            <span>Pulsa <strong>«Conectar Pulsera (BLE)»</strong> en Chrome o Edge.</span>
+          </div>
+          <div class="ble-step">
+            <span class="ble-step-num">3)</span>
+            <span>Sincroniza el modo deportivo (desde los botones físicos de la pulsera o la web) y recibe alertas en vivo.</span>
+          </div>
+        </div>
+
+        <div class="ble-notice" id="ble-notice-box" data-tone="neutral" role="status" aria-live="polite">
+          <i data-lucide="info" style="width: 15px; height: 15px; flex-shrink: 0;" aria-hidden="true"></i>
+          <span id="ble-notice-text">Sin pulsera enlazada. Puedes operar todos los modos con el Simulador HIL o sensores del celular.</span>
+        </div>
       </div>
     </section>
 
@@ -2122,7 +2236,7 @@
     /* =========================================================================
        4. CONTROLADORES DE SELECCIÓN (HOISTED FUNCTIONS)
        ========================================================================= */
-    function seleccionarDeporte(deporteKey) {
+    function seleccionarDeporte(deporteKey, opciones) {
       if (!DEPORTES[deporteKey]) return;
       if (deporteKey !== `general` && appState.autoSimulacionActiva) {
         detenerAutoSimulacionGeneral(false);
@@ -2141,6 +2255,11 @@
       construirControlesDeslizantes();
       evaluarYRenderizar(false);
       guardarEstadoApp();
+
+      // Sincronización bidireccional Web -> Pulsera ESP32-C3 (evita eco cuando viene desde BLE)
+      if (!(opciones && opciones.fromBLE) && typeof enviarModoBLE === `function`) {
+        enviarModoBLE(deporteKey);
+      }
     }
 
     function seleccionarModoAnalisis(modo) {
@@ -2720,7 +2839,7 @@
       });
     }
 
-    function calibrarCeroAnatomico(esAuto) {
+    function calibrarCeroAnatomico(esAuto, opciones) {
       appState.calibracionPendienteAuto = false;
       appState.autoEjePrincipal = null;
       ultimoImuEvalTs = 0;
@@ -2748,11 +2867,584 @@
       if (!esAuto) {
         const stText = document.getElementById(`hil-status-text`);
         if (stText) {
-          stText.textContent = `Cero anatómico 0° calibrado en posición actual`;
+          stText.textContent = (opciones && opciones.fromBLE)
+            ? `Cero 0° sincronizado desde pulsera KinemaShield`
+            : `Cero anatómico 0° calibrado en posición actual`;
         }
       }
       guardarEstadoApp();
+
+      // Sincronización Web -> Pulsera ESP32-C3 si el usuario pulsó Cero 0° en la web
+      if (!esAuto && !(opciones && opciones.fromBLE) && typeof enviarCalibracionCeroBLE === `function`) {
+        enviarCalibracionCeroBLE();
+      }
     }
+
+    /* =========================================================================
+       7B. MÓDULO WEB BLUETOOTH (BLE) — PULSERA ESP32-C3 SUPERMINI
+       -------------------------------------------------------------------------
+       UUIDs HEXADECIMALES VÁLIDOS PARA EMPAREJAR CON EL FIRMWARE ESP32-C3:
+         - Nombre anunciado (Advertising Name): prefijo "KinemaShield" (ej. "KinemaShield-C3")
+         - SERVICE_UUID        : "19b10000-e8f2-537e-4f6c-d104768a1214"
+         - TELEMETRY_CHAR_UUID : "19b10001-e8f2-537e-4f6c-d104768a1214"
+           Propiedad: Notify
+           Formato sugerido desde ESP32-C3 (JSON UTF-8):
+             {"angle":45.2,"state":"verde","latency":14.5,"sport":0}
+           Claves alternativas aceptadas: angulo/secundario/estado/latencia/modo
+           o CSV compacto: "45.2,0,14.5" (angulo, estado[0=verde,1=amarillo,2=rojo], latenciaMs)
+         - MODE_CHAR_UUID      : "19b10002-e8f2-537e-4f6c-d104768a1214"
+           Propiedades: Read / Write / Notify
+           Sincronización bidireccional de modo deportivo:
+             0 = General, 1 = Béisbol, 2 = Fútbol, 3 = Natación
+           Comando de calibración Cero 0°:
+             Byte 0x5A ('Z'), o 2 bytes [modo, 1], o JSON {"mode":0,"zero":true}
+       ========================================================================= */
+    const BLE_SERVICE_UUID        = `19b10000-e8f2-537e-4f6c-d104768a1214`;
+    const BLE_TELEMETRY_CHAR_UUID = `19b10001-e8f2-537e-4f6c-d104768a1214`;
+    const BLE_MODE_CHAR_UUID      = `19b10002-e8f2-537e-4f6c-d104768a1214`;
+    const BLE_SPORT_INDEX_MAP     = [`general`, `beisbol`, `futbol`, `natacion`];
+
+    const bleState = {
+      conectado: false,
+      buscando: false,
+      device: null,
+      server: null,
+      service: null,
+      telemetryChar: null,
+      modeChar: null,
+      desconexionManual: false,
+      paquetesRecibidos: 0
+    };
+
+    function soportaWebBluetooth() {
+      return typeof navigator !== `undefined`
+        && (`bluetooth` in navigator)
+        && Boolean(navigator.bluetooth)
+        && typeof navigator.bluetooth.requestDevice === `function`;
+    }
+
+    function normalizarEstadoSemaforoBLE(raw) {
+      if (raw === null || raw === undefined) return null;
+      if (typeof raw === `number` && Number.isFinite(raw)) {
+        if (raw === 0) return `verde`;
+        if (raw === 1) return `amarillo`;
+        if (raw === 2) return `rojo`;
+      }
+      const txt = String(raw).trim().toLowerCase();
+      if (txt === `verde` || txt === `green` || txt === `ok` || txt === `0`) return `verde`;
+      if (txt === `amarillo` || txt === `ambar` || txt === `ámbar` || txt === `yellow` || txt === `warn` || txt === `1`) return `amarillo`;
+      if (txt === `rojo` || txt === `red` || txt === `alert` || txt === `2`) return `rojo`;
+      return null;
+    }
+
+    function parseBleTelemetryPayload(dataViewOrBuffer) {
+      if (!dataViewOrBuffer) return null;
+      const view = dataViewOrBuffer instanceof DataView
+        ? dataViewOrBuffer
+        : new DataView(dataViewOrBuffer.buffer || dataViewOrBuffer);
+      if (view.byteLength === 0) return null;
+
+      let texto = ``;
+      try {
+        const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+        texto = new TextDecoder(`utf-8`).decode(bytes).replace(/\0/g, ``).trim();
+      } catch (e) {
+        texto = ``;
+      }
+
+      // 1) Formato JSON UTF-8 (preferido para ESP32-C3)
+      if (texto.startsWith(`{`)) {
+        try {
+          const obj = JSON.parse(texto);
+          const rawAngle = obj.angle ?? obj.angulo ?? obj.a ?? obj.primario ?? obj.p;
+          const rawAngle2 = obj.angle2 ?? obj.angulo2 ?? obj.secundario ?? obj.valgo ?? obj.b ?? obj.s;
+          const rawAngle3 = obj.angle3 ?? obj.angulo3 ?? obj.c;
+          const rawState = obj.state ?? obj.estado ?? obj.semaforo ?? obj.semaphore ?? obj.sem;
+          const rawLat = obj.latency ?? obj.latencia ?? obj.latencyMs ?? obj.ms ?? obj.lat;
+          const rawSport = obj.sport ?? obj.modo ?? obj.mode ?? obj.deporte;
+          const rawZero = obj.zero ?? obj.cero ?? obj.calibrar ?? obj.calibrate;
+
+          const angle = Number(rawAngle);
+          const angle2 = Number(rawAngle2);
+          const angle3 = Number(rawAngle3);
+          const latency = Number(rawLat);
+          const sportNum = Number(rawSport);
+
+          return {
+            angle: Number.isFinite(angle) ? angle : null,
+            angle2: Number.isFinite(angle2) ? angle2 : null,
+            angle3: Number.isFinite(angle3) ? angle3 : null,
+            state: normalizarEstadoSemaforoBLE(rawState),
+            latency: Number.isFinite(latency) && latency >= 0 ? latency : null,
+            sportKey: Number.isInteger(sportNum) && BLE_SPORT_INDEX_MAP[sportNum]
+              ? BLE_SPORT_INDEX_MAP[sportNum]
+              : (typeof rawSport === `string` && DEPORTES[rawSport.toLowerCase()] ? rawSport.toLowerCase() : null),
+            zero: rawZero === true || rawZero === 1 || rawZero === `1`
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // 2) Formato texto CSV compacto: "angulo,estado,latencia" o "angulo,secundario,estado,latencia"
+      if (texto && /^[-\d.,\s;a-záéíóú]+$/i.test(texto) && (texto.includes(`,`) || texto.includes(`;`))) {
+        const parts = texto.split(/[,;]/).map(function(p) { return p.trim(); });
+        if (parts.length >= 2) {
+          const a0 = Number(parts[0]);
+          if (parts.length >= 4) {
+            const a1 = Number(parts[1]);
+            const st = normalizarEstadoSemaforoBLE(Number.isFinite(Number(parts[2])) ? Number(parts[2]) : parts[2]);
+            const ms = Number(parts[3]);
+            return {
+              angle: Number.isFinite(a0) ? a0 : null,
+              angle2: Number.isFinite(a1) ? a1 : null,
+              angle3: null,
+              state: st,
+              latency: Number.isFinite(ms) && ms >= 0 ? ms : null,
+              sportKey: null,
+              zero: false
+            };
+          }
+          const st = normalizarEstadoSemaforoBLE(Number.isFinite(Number(parts[1])) ? Number(parts[1]) : parts[1]);
+          const ms = parts[2] !== undefined ? Number(parts[2]) : NaN;
+          return {
+            angle: Number.isFinite(a0) ? a0 : null,
+            angle2: null,
+            angle3: null,
+            state: st,
+            latency: Number.isFinite(ms) && ms >= 0 ? ms : null,
+            sportKey: null,
+            zero: false
+          };
+        }
+      }
+
+      // 3) Respaldo binario compacto: [int16 angle*10 (LE), uint8 state(0..2), uint8 latencyMs]
+      if (view.byteLength >= 3) {
+        const angle = view.getInt16(0, true) / 10;
+        const st = normalizarEstadoSemaforoBLE(view.getUint8(2));
+        const lat = view.byteLength >= 4 ? view.getUint8(3) : null;
+        return {
+          angle: Number.isFinite(angle) ? angle : null,
+          angle2: null,
+          angle3: null,
+          state: st,
+          latency: lat,
+          sportKey: null,
+          zero: false
+        };
+      }
+
+      return null;
+    }
+
+    function parseBleModePayload(dataViewOrBuffer) {
+      if (!dataViewOrBuffer) return null;
+      const view = dataViewOrBuffer instanceof DataView
+        ? dataViewOrBuffer
+        : new DataView(dataViewOrBuffer.buffer || dataViewOrBuffer);
+      if (view.byteLength === 0) return null;
+
+      let texto = ``;
+      try {
+        const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+        texto = new TextDecoder(`utf-8`).decode(bytes).replace(/\0/g, ``).trim();
+      } catch (e) {
+        texto = ``;
+      }
+
+      if (texto.startsWith(`{`)) {
+        try {
+          const obj = JSON.parse(texto);
+          const m = Number(obj.mode ?? obj.modo ?? obj.sport ?? obj.deporte);
+          const zero = obj.zero === true || obj.cero === true || obj.zero === 1 || obj.calibrar === 1;
+          return {
+            sportKey: Number.isInteger(m) && BLE_SPORT_INDEX_MAP[m] ? BLE_SPORT_INDEX_MAP[m] : null,
+            zero: Boolean(zero)
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      if (texto.toUpperCase() === `ZERO` || texto.toUpperCase() === `CERO` || texto.toUpperCase() === `Z`) {
+        return { sportKey: null, zero: true };
+      }
+
+      if (/^[0-3]$/.test(texto)) {
+        return { sportKey: BLE_SPORT_INDEX_MAP[Number(texto)], zero: false };
+      }
+
+      const b0 = view.getUint8(0);
+      if (b0 === 0x5A || b0 === 99) {
+        return { sportKey: null, zero: true };
+      }
+      if ((b0 & 0x80) !== 0 && BLE_SPORT_INDEX_MAP[b0 & 0x03]) {
+        return { sportKey: BLE_SPORT_INDEX_MAP[b0 & 0x03], zero: true };
+      }
+      if (b0 <= 3) {
+        const zeroFlag = view.byteLength >= 2 && view.getUint8(1) === 1;
+        return { sportKey: BLE_SPORT_INDEX_MAP[b0], zero: zeroFlag };
+      }
+      return null;
+    }
+
+    function encodeBleSportMode(deporteKey) {
+      const idx = BLE_SPORT_INDEX_MAP.indexOf(deporteKey);
+      return new Uint8Array([idx >= 0 ? idx : 0]);
+    }
+
+    function actualizarUIBLE(estadoBadge, estadoChip, textoMensaje, tonoMensaje) {
+      const badge = document.getElementById(`ble-status-badge`);
+      const btn = document.getElementById(`btn-ble-connect`);
+      const noticeBox = document.getElementById(`ble-notice-box`);
+      const noticeTxt = document.getElementById(`ble-notice-text`);
+
+      if (badge && estadoBadge) {
+        badge.textContent = estadoBadge;
+        badge.setAttribute(`data-state`, estadoChip || `info`);
+      }
+      if (noticeBox && tonoMensaje) {
+        noticeBox.setAttribute(`data-tone`, tonoMensaje);
+      }
+      if (noticeTxt && textoMensaje !== undefined && textoMensaje !== null) {
+        noticeTxt.textContent = textoMensaje;
+      }
+      if (btn) {
+        if (bleState.buscando) {
+          btn.disabled = true;
+          btn.innerHTML = `<i data-lucide="loader-2" aria-hidden="true"></i> Buscando...`;
+        } else if (bleState.conectado) {
+          btn.disabled = false;
+          btn.classList.remove(`btn-primary`);
+          btn.classList.add(`btn-danger`);
+          btn.innerHTML = `<i data-lucide="bluetooth-off" aria-hidden="true"></i> Desconectar`;
+        } else {
+          btn.disabled = false;
+          btn.classList.remove(`btn-danger`);
+          btn.classList.add(`btn-primary`);
+          btn.innerHTML = `<i data-lucide="bluetooth" aria-hidden="true"></i> Conectar Pulsera (BLE)`;
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }
+
+    function inicializarModuloBLE() {
+      if (!soportaWebBluetooth()) {
+        actualizarUIBLE(
+          `Navegador sin soporte Web Bluetooth`,
+          `amarillo`,
+          `Este navegador (como Safari en iPhone) no soporta Web Bluetooth. Usa Google Chrome o Microsoft Edge en PC/Android; el Simulador HIL sigue activo.`,
+          `warn`
+        );
+      } else {
+        actualizarUIBLE(
+          `Desconectado · Simulador HIL activo`,
+          `info`,
+          `Sin pulsera enlazada. Puedes operar todos los modos con el Simulador HIL o sensores del celular.`,
+          `neutral`
+        );
+      }
+    }
+
+    function alternarConexionBLE() {
+      if (bleState.conectado) {
+        desconectarPulseraBLE(true);
+      } else {
+        conectarPulseraBLE();
+      }
+    }
+
+    async function conectarPulseraBLE() {
+      if (!soportaWebBluetooth()) {
+        actualizarUIBLE(
+          `Navegador sin soporte Web Bluetooth`,
+          `amarillo`,
+          `Web Bluetooth no está disponible aquí (p. ej., Safari en iOS). Abre esta página en Chrome o Edge en PC o Android mientras el Simulador HIL sigue funcionando.`,
+          `warn`
+        );
+        return;
+      }
+
+      if (appState.autoSimulacionActiva) {
+        detenerAutoSimulacionGeneral(false);
+      }
+
+      bleState.buscando = true;
+      bleState.desconexionManual = false;
+      actualizarUIBLE(
+        `Buscando pulsera...`,
+        `amarillo`,
+        `Selecciona tu pulsera "KinemaShield" en la ventana Bluetooth del navegador.`,
+        `warn`
+      );
+
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: `KinemaShield` }],
+          optionalServices: [BLE_SERVICE_UUID]
+        });
+
+        if (bleState.device && bleState.device !== device) {
+          try {
+            bleState.device.removeEventListener(`gattserverdisconnected`, manejarDesconexionBLE);
+          } catch (e) {}
+        }
+        bleState.device = device;
+        device.removeEventListener(`gattserverdisconnected`, manejarDesconexionBLE);
+        device.addEventListener(`gattserverdisconnected`, manejarDesconexionBLE);
+
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(BLE_SERVICE_UUID);
+        const telemetryChar = await service.getCharacteristic(BLE_TELEMETRY_CHAR_UUID);
+        const modeChar = await service.getCharacteristic(BLE_MODE_CHAR_UUID);
+
+        bleState.server = server;
+        bleState.service = service;
+        bleState.telemetryChar = telemetryChar;
+        bleState.modeChar = modeChar;
+
+        telemetryChar.addEventListener(`characteristicvaluechanged`, manejarNotificacionTelemetriaBLE);
+        await telemetryChar.startNotifications();
+
+        try {
+          const initialModeVal = await modeChar.readValue();
+          const parsedInitMode = parseBleModePayload(initialModeVal);
+          if (parsedInitMode && parsedInitMode.sportKey && parsedInitMode.sportKey !== appState.deporte) {
+            seleccionarDeporte(parsedInitMode.sportKey, { fromBLE: true });
+          }
+        } catch (e) {
+          // Si la característica aún no tiene valor inicial legible, continuamos con notificaciones
+        }
+
+        modeChar.addEventListener(`characteristicvaluechanged`, manejarNotificacionModoBLE);
+        await modeChar.startNotifications();
+
+        bleState.conectado = true;
+        bleState.buscando = false;
+        bleState.paquetesRecibidos = 0;
+        appState.fuenteHIL = `ble`;
+        actualizarBotonesSelector();
+
+        const stText = document.getElementById(`hil-status-text`);
+        if (stText) {
+          stText.textContent = `Pulsera BLE conectada (${device.name || `KinemaShield`}) · En vivo`;
+        }
+
+        actualizarUIBLE(
+          `Conectado a KinemaShield`,
+          `verde`,
+          `Enlace activo con ${device.name || `KinemaShield`}. Recibiendo telemetría y sincronización bidireccional de modo.`,
+          `ok`
+        );
+      } catch (err) {
+        bleState.buscando = false;
+        bleState.conectado = false;
+
+        if (err && err.name === `NotFoundError`) {
+          // Usuario cerró el selector Bluetooth sin elegir dispositivo
+          actualizarUIBLE(
+            `Sin conexión BLE · Modo HIL`,
+            `amarillo`,
+            `Búsqueda cancelada sin elegir dispositivo. El Simulador HIL continúa funcionando normalmente.`,
+            `warn`
+          );
+          return;
+        }
+
+        actualizarUIBLE(
+          `Sin conexión BLE · Modo HIL`,
+          `amarillo`,
+          `No se pudo completar el enlace BLE (${err && err.message ? err.message : `revisa que la pulsera esté encendida`}). Simulador HIL activo.`,
+          `warn`
+        );
+      }
+    }
+
+    function desconectarPulseraBLE(esManual) {
+      bleState.desconexionManual = Boolean(esManual);
+      if (bleState.telemetryChar) {
+        try {
+          bleState.telemetryChar.removeEventListener(`characteristicvaluechanged`, manejarNotificacionTelemetriaBLE);
+        } catch (e) {}
+      }
+      if (bleState.modeChar) {
+        try {
+          bleState.modeChar.removeEventListener(`characteristicvaluechanged`, manejarNotificacionModoBLE);
+        } catch (e) {}
+      }
+      if (bleState.device && bleState.device.gatt && bleState.device.gatt.connected) {
+        try {
+          bleState.device.gatt.disconnect();
+          return;
+        } catch (e) {}
+      }
+      manejarDesconexionBLE();
+    }
+
+    function manejarDesconexionBLE() {
+      const fueManual = bleState.desconexionManual;
+      bleState.desconexionManual = false;
+      bleState.conectado = false;
+      bleState.buscando = false;
+      bleState.server = null;
+      bleState.service = null;
+      bleState.telemetryChar = null;
+      bleState.modeChar = null;
+
+      if (appState.fuenteHIL === `ble`) {
+        appState.fuenteHIL = `simulador`;
+        actualizarBotonesSelector();
+      }
+
+      const stText = document.getElementById(`hil-status-text`);
+      if (stText) {
+        stText.textContent = fueManual
+          ? `Simulador HIL activo · Pulsera desconectada`
+          : `Sin señal BLE · Simulador HIL activo`;
+      }
+
+      if (fueManual) {
+        actualizarUIBLE(
+          `Desconectado · Simulador HIL activo`,
+          `info`,
+          `Pulsera desconectada manualmente. El Simulador HIL sigue activo.`,
+          `neutral`
+        );
+      } else {
+        actualizarUIBLE(
+          `Sin conexión BLE · Modo HIL`,
+          `amarillo`,
+          `Se perdió la señal de la pulsera (fuera de rango, batería baja o inmersión en natación). Regresando al Simulador HIL sin interrupciones.`,
+          `warn`
+        );
+      }
+    }
+
+    function manejarNotificacionTelemetriaBLE(event) {
+      if (!bleState.conectado || !event || !event.target || !event.target.value) return;
+      const payload = parseBleTelemetryPayload(event.target.value);
+      if (!payload) return;
+
+      bleState.paquetesRecibidos += 1;
+      appState.fuenteHIL = `ble`;
+
+      if (payload.sportKey && payload.sportKey !== appState.deporte) {
+        seleccionarDeporte(payload.sportKey, { fromBLE: true });
+      }
+      if (payload.zero) {
+        calibrarCeroAnatomico(false, { fromBLE: true });
+      }
+
+      if (appState.modoAnalisis === `individual`) {
+        const art = DEPORTES[appState.deporte].articulaciones[appState.articulacion];
+        if (payload.angle !== null) {
+          appState.valoresIndividuales.primario = Math.max(art.primario.min, Math.min(art.primario.max, Math.round(payload.angle * 10) / 10));
+        }
+        if (payload.angle2 !== null) {
+          appState.valoresIndividuales.secundario = Math.max(art.secundario.min, Math.min(art.secundario.max, Math.round(payload.angle2 * 10) / 10));
+        }
+        sincronizarSlidersDesdeCodigo([appState.valoresIndividuales.primario, appState.valoresIndividuales.secundario]);
+      } else {
+        const chs = DEPORTES[appState.deporte].compuesto.canales;
+        if (payload.angle !== null) {
+          appState.valoresCompuestos[0] = Math.max(chs[0].min, Math.min(chs[0].max, Math.round(payload.angle * 10) / 10));
+        }
+        if (payload.angle2 !== null) {
+          appState.valoresCompuestos[1] = Math.max(chs[1].min, Math.min(chs[1].max, Math.round(payload.angle2 * 10) / 10));
+        }
+        if (payload.angle3 !== null) {
+          appState.valoresCompuestos[2] = Math.max(chs[2].min, Math.min(chs[2].max, Math.round(payload.angle3 * 10) / 10));
+        }
+        sincronizarSlidersDesdeCodigo(appState.valoresCompuestos);
+      }
+
+      const stText = document.getElementById(`hil-status-text`);
+      if (stText) {
+        const nombreDev = bleState.device && bleState.device.name ? bleState.device.name : `KinemaShield`;
+        stText.textContent = `BLE (${nombreDev}) · ${bleState.paquetesRecibidos} paquetes en vivo`;
+      }
+
+      evaluarYRenderizar(true, {
+        estado: payload.state,
+        latenciaMs: payload.latency
+      });
+    }
+
+    function manejarNotificacionModoBLE(event) {
+      if (!bleState.conectado || !event || !event.target || !event.target.value) return;
+      const info = parseBleModePayload(event.target.value);
+      if (!info) return;
+
+      if (info.sportKey && info.sportKey !== appState.deporte) {
+        seleccionarDeporte(info.sportKey, { fromBLE: true });
+        actualizarUIBLE(
+          `Conectado a KinemaShield`,
+          `verde`,
+          `Modo deportivo sincronizado desde la pulsera: ${DEPORTES[info.sportKey].nombre}.`,
+          `ok`
+        );
+      }
+      if (info.zero) {
+        calibrarCeroAnatomico(false, { fromBLE: true });
+        actualizarUIBLE(
+          `Conectado a KinemaShield`,
+          `verde`,
+          `Calibración Cero 0° activada desde el botón físico de la pulsera.`,
+          `ok`
+        );
+      }
+    }
+
+    async function enviarValorCaracteristicaModoBLE(bytes) {
+      if (!bleState.conectado || !bleState.modeChar) return false;
+      try {
+        if (typeof bleState.modeChar.writeValueWithoutResponse === `function`) {
+          await bleState.modeChar.writeValueWithoutResponse(bytes);
+        } else if (typeof bleState.modeChar.writeValue === `function`) {
+          await bleState.modeChar.writeValue(bytes);
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function enviarModoBLE(deporteKey) {
+      if (!bleState.conectado || !bleState.modeChar) return;
+      const bytes = encodeBleSportMode(deporteKey);
+      const ok = await enviarValorCaracteristicaModoBLE(bytes);
+      if (ok) {
+        actualizarUIBLE(
+          `Conectado a KinemaShield`,
+          `verde`,
+          `Modo "${DEPORTES[deporteKey].nombre}" enviado a la pulsera ESP32-C3.`,
+          `ok`
+        );
+      }
+    }
+
+    async function enviarCalibracionCeroBLE() {
+      if (!bleState.conectado || !bleState.modeChar) return;
+      const ok = await enviarValorCaracteristicaModoBLE(new Uint8Array([0x5A]));
+      if (ok) {
+        actualizarUIBLE(
+          `Conectado a KinemaShield`,
+          `verde`,
+          `Comando Cero 0° enviado a la pulsera ESP32-C3.`,
+          `ok`
+        );
+      }
+    }
+
+    window.KinemaBLE = {
+      SERVICE_UUID: BLE_SERVICE_UUID,
+      TELEMETRY_CHAR_UUID: BLE_TELEMETRY_CHAR_UUID,
+      MODE_CHAR_UUID: BLE_MODE_CHAR_UUID,
+      parseBleTelemetryPayload: parseBleTelemetryPayload,
+      parseBleModePayload: parseBleModePayload,
+      encodeBleSportMode: encodeBleSportMode
+    };
 
     /* =========================================================================
        8. MOTOR HÁPTICO EN PIEL (navigator.vibrate) Y MEDICIÓN DE LATENCIA
@@ -2982,7 +3674,7 @@
     /* =========================================================================
        9. EVALUACIÓN BIOMECÁNICA Y RENDERIZADO UNIFICADO
        ========================================================================= */
-    function evaluarYRenderizar(contarEvento) {
+    function evaluarYRenderizar(contarEvento, bleOverride) {
       const tInicio = performance.now();
       const sport = DEPORTES[appState.deporte];
       let resultado;
@@ -3023,6 +3715,20 @@
         labelSecundario = `${comp.canales[1].label} (${valB.toFixed(0)}°) · ${comp.canales[2].label} (${valC.toFixed(0)}°)`;
       }
 
+      // Si la pulsera BLE envía explícitamente su estado semafórico, lo respetamos en la consola
+      if (bleOverride && (bleOverride.estado === `verde` || bleOverride.estado === `amarillo` || bleOverride.estado === `rojo`)) {
+        const guiaBle = bleOverride.estado === resultado.estado
+          ? resultado.guia
+          : `Estado enviado en vivo por pulsera KinemaShield (${bleOverride.estado.toUpperCase()} · ${valA.toFixed(1)}°).`;
+        resultado = {
+          estado: bleOverride.estado,
+          titulo: bleOverride.estado === `verde`
+            ? `Verde · Pulsera BLE Segura`
+            : (bleOverride.estado === `amarillo` ? `Amarillo · Precaución BLE` : `Rojo · Alerta Crítica BLE`),
+          guia: guiaBle
+        };
+      }
+
       if (contarEvento) {
         appState.contadorEstado[resultado.estado] += 1;
         if (resultado.estado !== `verde` && resultado.estado !== appState.ultimoEstadoSemaforo) {
@@ -3045,8 +3751,10 @@
         appState.bufferOsciloscopio.shift();
       }
 
-      // Medir latencia real de ciclo HIL (cómputo + actualización háptica)
-      const latencia = Math.max(1.8, performance.now() - tInicio + 2.6);
+      // Medir latencia real de ciclo HIL (o usar latencia reportada por la pulsera BLE)
+      const latencia = (bleOverride && Number.isFinite(bleOverride.latenciaMs))
+        ? bleOverride.latenciaMs
+        : Math.max(1.8, performance.now() - tInicio + 2.6);
       appState.ultimaLatenciaMs = latencia;
 
       dispararHaptica(resultado.estado, latencia);
@@ -3706,6 +4414,7 @@
       actualizarBotonesSelector();
       actualizarUIColocacionSensor();
       actualizarBannerSoporteHaptico(null);
+      inicializarModuloBLE();
       construirControlesDeslizantes();
       renderizarTablaSeries();
       evaluarYRenderizar(false);
