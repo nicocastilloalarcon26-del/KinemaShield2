@@ -1002,7 +1002,7 @@
           </div>
           <div class="ble-step">
             <span class="ble-step-num">2)</span>
-            <span>Pulsa <strong>«Conectar Pulsera (BLE)»</strong> en Chrome o Edge.</span>
+            <span>Pulsa <strong>«Conectar Pulsera (BLE)»</strong> en Chrome o Edge (PC/Android; en iPhone usa la app <strong>Bluefy</strong>).</span>
           </div>
           <div class="ble-step">
             <span class="ble-step-num">3)</span>
@@ -1266,6 +1266,10 @@
           <span class="data-label">Síntesis semafórica en campo · Sin diagnóstico médico lesivo concluyente</span>
         </div>
         <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: center;">
+          <button type="button" class="btn btn-sm btn-secondary is-active" id="btn-auto-kpi-toggle" aria-pressed="true" onclick="alternarAutoCapturaKPI()" title="Activa o pausa el guardado automático de KPIs en la tabla y el CSV">
+            <i data-lucide="activity" aria-hidden="true"></i>
+            <span id="auto-kpi-toggle-label">Auto-captura KPI: Activa</span>
+          </button>
           <span class="status-chip" id="coach-summary-chip" data-state="verde">Estabilidad Óptima</span>
         </div>
       </div>
@@ -2092,6 +2096,10 @@
       ultimoEstadoHaptico: `verde`,
       ultimoDisparoHapticoTs: 0,
       ultimoEventoHapticoTexto: `En espera de desviación articular.`,
+      autoCapturaKPI: true,
+      ultimaAutoCapturaTs: 0,
+      ultimoAutoCapturaAngulo: null,
+      ultimoAutoCapturaClave: ``,
       historialSeries: [],
       bufferOsciloscopio: []
     };
@@ -2923,6 +2931,20 @@
         && typeof navigator.bluetooth.requestDevice === `function`;
     }
 
+    function esNavegadoriOS() {
+      if (typeof navigator === `undefined`) return false;
+      const ua = navigator.userAgent || ``;
+      return /iPad|iPhone|iPod/.test(ua)
+        || (navigator.platform === `MacIntel` && Number(navigator.maxTouchPoints) > 1);
+    }
+
+    function obtenerMensajeSinSoporteBLE() {
+      if (esNavegadoriOS()) {
+        return `En iPhone/iPad, Apple bloquea Web Bluetooth en todos los navegadores (incluidos Chrome y Safari). Para conectar la pulsera desde iPhone abre esta página en la app "Bluefy – Web BLE Browser" (App Store), o usa Chrome/Edge en PC o Android. El Simulador HIL sigue activo.`;
+      }
+      return `Este navegador no soporta Web Bluetooth. Abre esta página en Google Chrome o Microsoft Edge en PC/Android (en iPhone usa la app Bluefy); el Simulador HIL sigue activo.`;
+    }
+
     function normalizarEstadoSemaforoBLE(raw) {
       if (raw === null || raw === undefined) return null;
       if (typeof raw === `number` && Number.isFinite(raw)) {
@@ -3134,7 +3156,7 @@
         actualizarUIBLE(
           `Navegador sin soporte Web Bluetooth`,
           `amarillo`,
-          `Este navegador (como Safari en iPhone) no soporta Web Bluetooth. Usa Google Chrome o Microsoft Edge en PC/Android; el Simulador HIL sigue activo.`,
+          obtenerMensajeSinSoporteBLE(),
           `warn`
         );
       } else {
@@ -3160,7 +3182,7 @@
         actualizarUIBLE(
           `Navegador sin soporte Web Bluetooth`,
           `amarillo`,
-          `Web Bluetooth no está disponible aquí (p. ej., Safari en iOS). Abre esta página en Chrome o Edge en PC o Android mientras el Simulador HIL sigue funcionando.`,
+          obtenerMensajeSinSoporteBLE(),
           `warn`
         );
         return;
@@ -3729,6 +3751,7 @@
         };
       }
 
+      const estadoPrevio = appState.ultimoEstadoSemaforo;
       if (contarEvento) {
         appState.contadorEstado[resultado.estado] += 1;
         if (resultado.estado !== `verde` && resultado.estado !== appState.ultimoEstadoSemaforo) {
@@ -3756,6 +3779,10 @@
         ? bleOverride.latenciaMs
         : Math.max(1.8, performance.now() - tInicio + 2.6);
       appState.ultimaLatenciaMs = latencia;
+
+      if (contarEvento && appState.autoCapturaKPI) {
+        intentarAutoCapturaKPI(resultado, valA, estadoPrevio, Boolean(bleOverride));
+      }
 
       dispararHaptica(resultado.estado, latencia);
       actualizarTarjetasKPI(resultado, valA, labelPrincipal, labelSecundario, latencia);
@@ -4142,24 +4169,24 @@
     /* =========================================================================
        12. REGISTRO DE SERIES KPI Y EXPORTACIÓN CSV
        ========================================================================= */
-    function registrarSerieKPI() {
+    function construirRegistroKPI(resultadoExistente, picoOverride) {
       const sport = DEPORTES[appState.deporte];
       let modoTexto = ``;
       let picoVal = 0;
-      let res;
+      let res = resultadoExistente;
 
       if (appState.modoAnalisis === `individual`) {
         const art = sport.articulaciones[appState.articulacion];
         modoTexto = `Individual · ${art.nombre}`;
-        picoVal = appState.valoresIndividuales.primario;
-        res = art.evaluar(appState.valoresIndividuales.primario, appState.valoresIndividuales.secundario);
+        picoVal = Number.isFinite(picoOverride) ? picoOverride : appState.valoresIndividuales.primario;
+        if (!res) res = art.evaluar(appState.valoresIndividuales.primario, appState.valoresIndividuales.secundario);
       } else {
         modoTexto = `Compuesto Multi-Articular`;
-        picoVal = appState.valoresCompuestos[0];
-        res = sport.compuesto.evaluar(appState.valoresCompuestos, appState.ciclosAmarillos);
+        picoVal = Number.isFinite(picoOverride) ? picoOverride : appState.valoresCompuestos[0];
+        if (!res) res = sport.compuesto.evaluar(appState.valoresCompuestos, appState.ciclosAmarillos);
       }
 
-      const registro = {
+      return {
         hora: new Date().toLocaleTimeString(`es-PA`, { hour: `2-digit`, minute: `2-digit`, second: `2-digit` }),
         deporte: sport.nombre,
         modo: modoTexto,
@@ -4169,13 +4196,72 @@
         latencia: `${appState.ultimaLatenciaMs.toFixed(1)} ms`,
         observacion: res.guia
       };
+    }
 
+    function guardarRegistroEnHistorial(registro, picoVal, guardarAhora) {
       appState.historialSeries.unshift(registro);
-      if (appState.historialSeries.length > 30) {
+      if (appState.historialSeries.length > 120) {
         appState.historialSeries.pop();
       }
+      appState.ultimaAutoCapturaTs = Date.now();
+      if (Number.isFinite(picoVal)) appState.ultimoAutoCapturaAngulo = picoVal;
+      appState.ultimoAutoCapturaClave = `${appState.deporte}|${appState.modoAnalisis}|${appState.articulacion}`;
 
       renderizarTablaSeries();
+      if (guardarAhora) {
+        guardarEstadoApp();
+      }
+    }
+
+    function registrarSerieKPI() {
+      const picoVal = appState.modoAnalisis === `individual`
+        ? appState.valoresIndividuales.primario
+        : appState.valoresCompuestos[0];
+      const registro = construirRegistroKPI(null, picoVal);
+      guardarRegistroEnHistorial(registro, picoVal, true);
+    }
+
+    function intentarAutoCapturaKPI(resultado, valA, estadoPrevio, desdeBLE) {
+      if (!appState.autoCapturaKPI) return;
+      const ahora = Date.now();
+      const claveActual = `${appState.deporte}|${appState.modoAnalisis}|${appState.articulacion}`;
+      const sinRegistros = appState.historialSeries.length === 0;
+      const cambioEstado = resultado.estado !== estadoPrevio;
+      const cambioModo = appState.ultimoAutoCapturaClave !== claveActual;
+      const deltaAngulo = appState.ultimoAutoCapturaAngulo === null
+        ? Infinity
+        : Math.abs(valA - appState.ultimoAutoCapturaAngulo);
+      const tiempoTranscurrido = ahora - appState.ultimaAutoCapturaTs;
+      const flujoVivo = desdeBLE || appState.autoSimulacionActiva || appState.fuenteHIL === `imu`;
+
+      const debeCapturar = sinRegistros
+        || cambioEstado
+        || (cambioModo && tiempoTranscurrido >= 800)
+        || (tiempoTranscurrido >= 2000 && deltaAngulo >= 0.5)
+        || (flujoVivo && tiempoTranscurrido >= 2500);
+
+      if (!debeCapturar) return;
+      const registro = construirRegistroKPI(resultado, valA);
+      guardarRegistroEnHistorial(registro, valA, true);
+    }
+
+    function actualizarBotonAutoCapturaKPI() {
+      const btn = document.getElementById(`btn-auto-kpi-toggle`);
+      const lbl = document.getElementById(`auto-kpi-toggle-label`);
+      if (btn) {
+        btn.setAttribute(`aria-pressed`, appState.autoCapturaKPI ? `true` : `false`);
+        btn.classList.toggle(`is-active`, Boolean(appState.autoCapturaKPI));
+      }
+      if (lbl) {
+        lbl.textContent = appState.autoCapturaKPI
+          ? `Auto-captura KPI: Activa`
+          : `Auto-captura KPI: Manual`;
+      }
+    }
+
+    function alternarAutoCapturaKPI() {
+      appState.autoCapturaKPI = !appState.autoCapturaKPI;
+      actualizarBotonAutoCapturaKPI();
       guardarEstadoApp();
     }
 
@@ -4187,15 +4273,16 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="7" style="color: var(--on-surface-variant); text-align: center; padding: var(--space-lg);">
-              No hay series registradas aún. Ajusta los controles o mueve el sensor y pulsa «Capturar serie KPI» para documentar la sesión.
+              No hay series registradas aún. Ajusta los controles o mueve el sensor para capturar KPIs automáticamente (o pulsa «Capturar serie KPI»).
             </td>
           </tr>
         `;
         return;
       }
 
+      const visibles = appState.historialSeries.slice(0, 30);
       let rows = ``;
-      appState.historialSeries.forEach(function(item) {
+      visibles.forEach(function(item) {
         const labelSem = item.estado === `verde` ? `Verde` : (item.estado === `amarillo` ? `Amarillo` : `Rojo`);
         rows += `
           <tr>
@@ -4209,6 +4296,15 @@
           </tr>
         `;
       });
+      if (appState.historialSeries.length > 30) {
+        rows += `
+          <tr>
+            <td colspan="7" style="color: var(--on-surface-variant); text-align: center; font-size: 0.85rem;">
+              Mostrando los 30 registros más recientes (${appState.historialSeries.length} series guardadas para Exportar CSV).
+            </td>
+          </tr>
+        `;
+      }
       tbody.innerHTML = rows;
     }
 
@@ -4289,6 +4385,9 @@
       appState.calibracionOffset = { beta: 0, gamma: 0, alpha: 0 };
       appState.ultimoEventoHapticoTexto = `En espera de desviación articular.`;
       appState.historialSeries = [];
+      appState.ultimaAutoCapturaTs = 0;
+      appState.ultimoAutoCapturaAngulo = null;
+      appState.ultimoAutoCapturaClave = ``;
       appState.montajePersonalizado = false;
       appState.autoEjePrincipal = null;
       appState.ladoCorporal = `derecho`;
@@ -4328,6 +4427,7 @@
         contadorEstado: appState.contadorEstado,
         totalAlertas: appState.totalAlertas,
         picoMaximo: appState.picoMaximo,
+        autoCapturaKPI: appState.autoCapturaKPI,
         historialSeries: appState.historialSeries
       };
       try {
@@ -4366,6 +4466,7 @@
           if (typeof saved.hapticaActiva === `boolean`) appState.hapticaActiva = saved.hapticaActiva;
           if (typeof saved.audioFallbackActivo === `boolean`) appState.audioFallbackActivo = saved.audioFallbackActivo;
           if (typeof saved.filtro12HzActivo === `boolean`) appState.filtro12HzActivo = saved.filtro12HzActivo;
+          if (typeof saved.autoCapturaKPI === `boolean`) appState.autoCapturaKPI = saved.autoCapturaKPI;
 
           cargarValoresPorDefectoPerfil();
 
@@ -4412,6 +4513,7 @@
       }
 
       actualizarBotonesSelector();
+      actualizarBotonAutoCapturaKPI();
       actualizarUIColocacionSensor();
       actualizarBannerSoporteHaptico(null);
       inicializarModuloBLE();
